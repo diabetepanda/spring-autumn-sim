@@ -1,0 +1,215 @@
+/* ui/experience_4app.css
+ * 4A++ 試玩回饋修正（D-038～D-041）專用樣式表：
+ * 上朝入口列、上朝一屏覆蓋層、群臣表態列、分欄關係與外交資訊卡預留樣式（零動畫、1280×800 無整頁捲動）。
+ */
+
+/* 1. 朝廷分頁頂部上朝列與緊急奏章標題 */
+.exp-audience-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; margin-bottom: 8px;
+  background: #f5ecdc; border: 1px solid #b58d5c; border-left: 4px solid #7d2424;
+}
+.exp-audience-banner-info { min-width: 0; flex: 1 1 auto; }
+.exp-urgent-heading {
+  font-weight: bold; font-size: 12px; color: #8b1e1e;
+  margin: 4px 0 4px 0; padding: 2px 6px;
+  background: #fbe9e7; border-left: 3px solid #8b1e1e;
+}
+
+/* 2. D-038 上朝場景覆蓋層（完全收在 .exp-shell 內，1280×800 零整頁捲動） */
+.exp-shell { position: relative; }
+.exp-aud-overlay {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #f3ede0; border: 2px solid #7d2424;
+}
+.exp-aud-header {
+  flex: 0 0 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 14px; background: #e9dec9; border-bottom: 2px solid #9e7d52;
+}
+.exp-aud-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.exp-aud-title { font-size: 15px; color: #5b1d1d; white-space: nowrap; }
+.exp-aud-cap {
+  padding: 2px 8px; font-size: 12px; font-weight: bold;
+  background: #fbf7ef; border: 1px solid #8f7754; color: #3a2d21; white-space: nowrap;
+}
+.exp-aud-cap.full { background: #fbe9e7; border-color: #b02a2a; color: #8b1e1e; }
+
+.exp-aud-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 14px; }
+.exp-aud-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.exp-aud-card {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 9px 11px; background: #fffdf8; border: 1px solid #bfa98b; border-left: 4px solid #7d2424;
+}
+.exp-aud-card.decided { opacity: 0.78; background: #f6f1e6; border-left-color: #7d7466; }
+.exp-aud-card-head { display: flex; align-items: center; gap: 8px; }
+.exp-aud-card-meta { flex: 1 1 auto; min-width: 0; }
+.exp-aud-card-title { font-weight: bold; font-size: 13px; color: #2b2118; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.exp-aud-status { padding: 1px 6px; font-size: 11px; font-weight: bold; border: 1px solid #999; white-space: nowrap; }
+.exp-aud-status.st-approved { background: #e7f3ec; color: #1e5b37; border-color: #2c6b45; }
+.exp-aud-status.st-rejected { background: #fbe9e7; color: #8b1e1e; border-color: #b02a2a; }
+.exp-aud-status.st-deferred { background: #f5eedc; color: #6e5420; border-color: #a68a4d; }
+.exp-aud-status.st-lapsed { background: #eceae5; color: #5c574f; border-color: #9e988e; }
+
+.exp-aud-speech { font-size: 13px; color: #26221e; line-height: 1.4; padding: 4px 7px; background: #faf5ea; border-left: 2px solid #c5ae8b; }
+.exp-aud-stances { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.exp-aud-stance-row { display: flex; align-items: baseline; gap: 4px; line-height: 1.3; }
+.exp-stance-tag { display: inline-block; padding: 0 4px; font-size: 11px; font-weight: bold; border: 1px solid #aaa; flex-shrink: 0; }
+.exp-stance-tag.st-support { background: #e7f3ec; color: #1e5b37; border-color: #4d8a64; }
+.exp-stance-tag.st-oppose { background: #fbe9e7; color: #8b1e1e; border-color: #c25b5b; }
+.exp-stance-tag.st-abstain { background: #efece6; color: #5c5449; border-color: #b5aca0; }
+.exp-stance-who { font-weight: bold; color: #3a2d21; white-space: nowrap; }
+.exp-stance-reason { color: #4a4035; }
+
+.exp-aud-preview { font-size: 12px; padding: 4px 7px; background: #f4efe4; border: 1px dashed #bfa98b; color: #3a2d21; }
+.exp-aud-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 2px; }
+
+.exp-aud-footer {
+  flex: 0 0 38px; display: flex; align-items: center; padding: 4px 14px;
+  background: #fbf8f2; border-top: 1px solid #cfc4b2; font-size: 12px; color: #26221e;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 2.5 修正 B：上朝表態單行名單與點擊展開 */
+.exp-aud-stance-summary {
+  padding: 4px 7px; background: #f7f2e7; border: 1px solid #d6c8b0;
+  cursor: pointer; font-size: 12px; line-height: 1.4;
+}
+.exp-stance-grp-lbl { font-weight: bold; color: #5c5042; }
+.exp-stance-name { font-weight: bold; }
+.exp-stance-sep { color: #a69882; margin: 0 3px; }
+.exp-stance-toggle { color: #7a6a58; font-size: 11px; }
+
+/* 3. D-039 關係分欄看板 */
+.exp-rel-cols {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 6px; align-items: start;
+}
+.exp-dip-cols { grid-template-columns: 1fr 1fr 1.45fr 1fr 1fr; }
+.exp-rel-col { background: #f4efe4; border: 1px solid #cfc4b2; min-width: 0; }
+.exp-rel-col-head {
+  padding: 4px 6px; font-weight: bold; font-size: 12px; color: #2b2118;
+  background: #e9e0ce; border-top: 3px solid #6f6558; border-bottom: 1px solid #cfc4b2;
+}
+.exp-rel-col-body { display: flex; flex-direction: column; gap: 5px; padding: 5px; max-height: 290px; overflow-y: auto; }
+.exp-rel-neutral-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-height: none; overflow: visible; }
+.exp-dip-mini-tag {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px;
+  font-size: 11px; font-weight: bold; color: #2b2118;
+  background: #fffdf8; border: 1px solid #cfc4b2; cursor: pointer;
+}
+.exp-dip-mini-tag.selected { background: #fdf3e7; border-color: #8b3a3a; outline: 1px solid #8b3a3a; }
+.exp-rel-card { background: #fffdf8; border: 1px solid #d4c8b2; padding: 5px 6px; font-size: 12px; }
+.exp-rel-card-top { display: flex; align-items: center; gap: 6px; }
+.exp-seal-sm { flex: 0 0 26px; width: 26px; height: 26px; font-size: 11px; }
+.exp-rel-ties { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.exp-tie-chip {
+  display: inline-block; padding: 1px 5px; font-size: 11px;
+  background: #f1eadd; border: 1px solid #cfc4b2; color: #3a2d21;
+}
+.exp-tie-chip.is-rival { background: #fbe9e7; border-color: #d48a82; color: #8b1e1e; }
+.exp-tie-chip.is-ally { background: #e7f3ec; border-color: #79ab8d; color: #1e5b37; }
+.exp-dip-col-card { cursor: pointer; }
+.exp-dip-col-card.selected { border-color: #8b3a3a; background: #fdf3e7; outline: 1px solid #8b3a3a; }
+.exp-dip-col-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.exp-color-dot { display: inline-block; width: 10px; height: 10px; border: 1px solid #2b2118; flex-shrink: 0; }
+.exp-dip-others-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+
+/* 4. D-040 外交國家資訊卡 */
+.exp-dip-card {
+  background: #fffdf8; border: 1px solid #c5b498; border-left: 4px solid #5c4a35;
+  padding: 7px 9px; margin-bottom: 7px; font-size: 12px;
+}
+.exp-dip-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+.exp-dip-card-title { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 13px; }
+.exp-dip-pill { padding: 0 5px; font-size: 11px; border: 1px solid #bfb39f; background: #f2ece0; color: #3a2d21; }
+.exp-dip-pill.is-border { background: #eef4fa; border-color: #6b8fae; color: #1e476b; font-weight: bold; }
+.exp-dip-pill.is-power-強 { background: #fbe9e7; border-color: #c67c74; color: #8b1e1e; font-weight: bold; }
+.exp-dip-pill.is-power-中 { background: #f8f0dc; border-color: #bfa15f; color: #6e5214; }
+.exp-dip-att-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0; }
+
+/* 5. 4A+++ 朝廷大臣卡防截斷（大地圖模式改兩欄，名字與官職一律完整顯示） */
+.exp-cards-grid { grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); }
+.map-size-large .exp-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.exp-char-name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.3;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.exp-char-title-name { font-weight: bold; }
+.exp-char-pct { font-size: 11px; color: #5b5044; font-weight: normal; white-space: nowrap; }
+
+/* 6. 4A+++ D-042 出兵勝算估計、推薦武將與點地圖敵城小窗 */
+.exp-assault-box {
+  margin: 8px 0; padding: 7px 9px;
+  background: #f8f3e7; border: 1px solid #bfa98b; border-left: 4px solid #6b3b2a;
+  font-size: 12px;
+}
+.exp-assault-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+.exp-assault-badge {
+  display: inline-block; padding: 1px 7px; font-weight: bold; font-size: 12px;
+  border: 1px solid #8f7754; background: #fbf7ef; color: #2b2118;
+}
+.exp-assault-badge.is-high { background: #e7f3ec; border-color: #2c6b45; color: #1e5b37; }
+.exp-assault-badge.is-mid { background: #f8f0dc; border-color: #bfa15f; color: #6e5214; }
+.exp-assault-badge.is-low { background: #fbe9e7; border-color: #b02a2a; color: #8b1e1e; }
+.exp-assault-badge.is-unknown { background: #eceae5; border-color: #9e988e; color: #5c574f; }
+.exp-assault-rec { margin: 4px 0; font-weight: bold; }
+.exp-assault-rec-ok { color: #1e5b37; }
+.exp-assault-tie-note {
+  margin: 3px 0 4px 0; padding: 2px 6px; font-size: 11px; font-weight: bold;
+  color: #4e3b27; background: #efe7d5; border-left: 3px solid #8f7754;
+}
+.exp-assault-gens { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.exp-assault-gen-row {
+  padding: 4px 6px; background: #fffdf8; border: 1px solid #cfc4b2; cursor: pointer;
+}
+.exp-assault-gen-row.is-current { background: #fdf3e7; border-color: #8b3a3a; }
+.exp-assault-gen-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.exp-assault-gen-name { font-weight: bold; color: #26221e; }
+
+.exp-map-body { position: relative; }
+.exp-map-popup-host { position: absolute; top: 10px; left: 10px; z-index: 12; max-width: 280px; pointer-events: auto; }
+.exp-map-popup {
+  background: #fcf8ee; border: 2px solid #7d2424; padding: 8px 10px;
+  font-size: 12px; line-height: 1.45; color: #261e16;
+  box-shadow: 2px 3px 8px rgba(43, 34, 25, 0.25);
+}
+.exp-map-popup-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1px solid #d4c8b2;
+  color: #5b1d1d; font-size: 13px;
+}
+.exp-map-popup-close {
+  border: 1px solid #a69882; background: #f4efe4; color: #3a2d21;
+  width: 20px; height: 20px; line-height: 16px; padding: 0; cursor: pointer; font-weight: bold;
+}
+.exp-map-popup-line { margin: 2px 0; }
+.exp-map-popup-actions { margin-top: 6px; display: flex; gap: 6px; }
+
+/* 7. 4A+++ D-043 叛變出處標註與遠方國家一行精簡卡 */
+.exp-dip-pill.is-rebel { background: #fbe9e7; border-color: #b02a2a; color: #8b1e1e; font-weight: bold; }
+.exp-dip-rebel-origin {
+  font-size: 12px; font-weight: bold; color: #7d1b1b;
+  background: #fbf0ee; border-left: 3px solid #9e2424;
+  padding: 2px 6px; margin: 3px 0;
+}
+.exp-dip-compact-card {
+  background: #fffdf8; border: 1px solid #cfc4b2; margin-bottom: 4px; font-size: 12px;
+}
+.exp-dip-compact-row {
+  display: flex; align-items: center; gap: 4px; padding: 4px 6px; cursor: pointer; flex-wrap: nowrap; overflow: hidden;
+}
+.exp-dip-compact-row .exp-dip-pill,
+.exp-dip-compact-row .exp-event-badge { white-space: nowrap; flex-shrink: 0; margin-right: 0; }
+.exp-dip-compact-row:hover { background: #f7f1e3; }
+.exp-dip-compact-name { white-space: nowrap; }
+.exp-dip-compact-reason {
+  flex: 1 1 auto; min-width: 0; color: #5b5044;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.exp-dip-compact-toggle { flex-shrink: 0; color: #7a6a58; font-size: 11px; }
+.exp-dip-compact-body { padding: 6px 8px; border-top: 1px dashed #cfc4b2; background: #faf6ec; }

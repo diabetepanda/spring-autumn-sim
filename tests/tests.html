@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>列國權謀模擬 — 全自動化測試報告（測試 1~44）</title>
+  <link rel="stylesheet" href="../ui/map.css">
+  <link rel="stylesheet" href="../ui/state_ops.css">
+  <link rel="stylesheet" href="../ui/experience_4ap.css">
+  <link rel="stylesheet" href="../ui/experience_4app.css">
+  <style>
+    body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; margin: 20px; background: #f7f4ee; color: #222; }
+    h1, h2, h3 { margin-top: 12px; }
+    .summary-box, .card { background: #fff; border: 1px solid #ccc; padding: 14px; margin-bottom: 16px; }
+    .ok { color: #1b5e20; font-weight: bold; }
+    .fail { color: #b71c1c; font-weight: bold; }
+    .red-alert { background: #fdecea; color: #b71c1c; padding: 8px; border: 1px solid #b71c1c; }
+    table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+    th { background: #eee8dc; }
+  </style>
+</head>
+<body>
+  <h1>全自動化測試報告（測試 1~44）</h1>
+  <div id="test-report-root">正在執行測試...</div>
+
+  <script src="../logic/namespace.js"></script>
+  <script src="../logic/serialize.js"></script>
+  <script src="../logic/serialize_fast.js"></script>
+  <script src="../logic/rng.js"></script>
+  <script src="../logic/storage_interface.js"></script>
+  <script src="../logic/storage_local.js"></script>
+  <script src="../logic/balance_const.js"></script>
+  <script src="../logic/balance_travel.js"></script>
+  <script src="../logic/balance_metrics.js"></script>
+  <script src="../logic/balance_public.js"></script>
+  <script src="../logic/balance_paths.js"></script>
+  <script src="../logic/balance_country.js"></script>
+  <script src="../logic/balance_check.js"></script>
+  <script src="../logic/naming.js"></script>
+  <script src="../logic/mapgen_layout.js"></script>
+  <script src="../logic/mapgen.js"></script>
+  <script src="../logic/worldgen_internal.js"></script>
+  <script src="../logic/worldgen_diplomacy.js"></script>
+  <script src="../logic/stateprofile.js"></script>
+  <script src="../logic/worldgen.js"></script>
+  <script src="../logic/turn_const.js"></script>
+  <script src="../logic/turn_calendar.js"></script>
+  <script src="../logic/turn_events_helpers.js"></script>
+  <script src="../logic/turn_events.js"></script>
+  <script src="../logic/turn_food_pop.js"></script>
+  <script src="../logic/court_const.js"></script>
+  <script src="../logic/court_init_helpers.js"></script>
+  <script src="../logic/court_init.js"></script>
+  <script src="../logic/court_reports.js"></script>
+  <script src="../logic/court_succession.js"></script>
+  <script src="../logic/court_rebel_split.js"></script>
+  <script src="../logic/court_rebel.js"></script>
+  <script src="../logic/court_recruit.js"></script>
+  <script src="../logic/court_commands.js"></script>
+  <script src="../logic/court_ai.js"></script>
+  <script src="../logic/map_view.js"></script>
+  <script src="../logic/court_view.js"></script>
+  <script src="../logic/turn_intel_text.js"></script>
+  <script src="../logic/turn_intel.js"></script>
+  <script src="../logic/turn_stops.js"></script>
+  <script src="../logic/turn_triggers.js"></script>
+  <script src="../logic/turn_validate_4a.js"></script>
+  <script src="../logic/turn_validate.js"></script>
+  <script src="../logic/war_const.js"></script>
+  <script src="../logic/war_routes.js"></script>
+  <script src="../logic/war_util.js"></script>
+  <script src="../logic/war_economy.js"></script>
+  <script src="../logic/war_domestic.js"></script>
+  <script src="../logic/war_combat.js"></script>
+  <script src="../logic/war_conquest.js"></script>
+  <script src="../logic/war_battle_step.js"></script>
+  <script src="../logic/war_armies.js"></script>
+  <script src="../logic/war_reports.js"></script>
+  <script src="../logic/diplomacy.js"></script>
+  <script src="../logic/directive_score.js"></script>
+  <script src="../logic/directive_engine.js"></script>
+  <script src="../logic/command_preview.js"></script>
+  <script src="../logic/state_view_4a.js"></script>
+  <script src="../logic/exp4ap_const.js"></script>
+  <script src="../logic/exp4app_const.js"></script>
+  <script src="../logic/memorial_templates_a.js"></script>
+  <script src="../logic/memorial_templates_b.js"></script>
+  <script src="../logic/audience_templates.js"></script>
+  <script src="../logic/memorial_select.js"></script>
+  <script src="../logic/memorial_engine.js"></script>
+  <script src="../logic/memorial_resolve.js"></script>
+  <script src="../logic/audience_resolve.js"></script>
+  <script src="../logic/audience_engine.js"></script>
+  <script src="../logic/audience_session.js"></script>
+  <script src="../logic/event_rank.js"></script>
+  <script src="../logic/character_tags.js"></script>
+  <script src="../logic/relations_graph.js"></script>
+  <script src="../logic/relations_columns.js"></script>
+  <script src="../logic/diplomacy_rebel.js"></script>
+  <script src="../logic/diplomacy_cards.js"></script>
+  <script src="../logic/assault_intel.js"></script>
+  <script src="../logic/assault_sim.js"></script>
+  <script src="../logic/assault_estimate.js"></script>
+  <script src="../logic/assault_recommend.js"></script>
+  <script src="../logic/turn_engine_helpers.js"></script>
+  <script src="../logic/turn_engine.js"></script>
+  <script src="../logic/session_helpers.js"></script>
+  <script src="../logic/session_turn.js"></script>
+  <script src="../logic/session_court.js"></script>
+  <script src="../logic/session_state.js"></script>
+  <script src="../logic/session_4ap.js"></script>
+  <script src="../logic/session.js"></script>
+  <script src="../logic/session_4app.js"></script>
+  <script src="../logic/map_labels_geom.js"></script>
+  <script src="../logic/map_plates.js"></script>
+  <script src="../logic/map_geom.js"></script>
+  <script src="../logic/ai_errors.js"></script>
+  <script src="../logic/ai_client.js"></script>
+  <script src="../ui/map_labels.js"></script>
+  <script src="../ui/map_interact.js"></script>
+  <script src="../ui/map_svg_layers.js"></script>
+  <script src="../ui/map_svg.js"></script>
+  <script src="../ui/screen_court.js"></script>
+  <script src="../ui/screen_city_panel.js"></script>
+  <script src="../ui/panel_military_tab.js"></script>
+  <script src="../ui/screen_state_ops.js"></script>
+  <script src="../ui/panel_topbar.js"></script>
+  <script src="../ui/panel_events.js"></script>
+  <script src="../ui/panel_court_cards.js"></script>
+  <script src="../ui/panel_memorials.js"></script>
+  <script src="../ui/panel_court_tab.js"></script>
+  <script src="../ui/panel_audience.js"></script>
+  <script src="../ui/panel_relations_cols.js"></script>
+  <script src="../ui/panel_diplomacy_cards.js"></script>
+  <script src="../ui/panel_assault_advisor.js"></script>
+  <script src="../ui/screen_game.js"></script>
+
+  <script src="test_fixtures_good.js"></script>
+  <script src="test_fixtures_bad.js"></script>
+  <script src="test_fixtures_boundary.js"></script>
+  <script src="test_sensitivity.js"></script>
+  <script src="test_ai_client.js"></script>
+  <script src="tests_batch200.js"></script>
+  <script src="test_turn_phase2.js"></script>
+  <script src="test_turn_iso_atomic.js"></script>
+  <script src="test_turn_stops_and_cal.js"></script>
+  <script src="test_turn_health.js"></script>
+  <script src="tests_runner_phase2.js"></script>
+  <script src="test_court_init_iso.js"></script>
+  <script src="test_court_rebel_succ.js"></script>
+  <script src="test_court_reports_cmd.js"></script>
+  <script src="test_court_health.js"></script>
+  <script src="tests_runner_phase3.js"></script>
+  <script src="tests_report.js"></script>
+  <script src="test_map_upgrade.js"></script>
+  <script src="tests_runner_map.js"></script>
+  <script src="test_phase4a_core.js"></script>
+  <script src="test_phase4a_war.js"></script>
+  <script src="test_phase4a_health.js"></script>
+  <script src="test_phase4ap_core.js"></script>
+  <script src="test_phase4ap_memorials.js"></script>
+  <script src="test_phase4ap_health.js"></script>
+  <script src="test_phase4app_audience.js"></script>
+  <script src="test_phase4app_ui_map.js"></script>
+  <script src="test_phase4appp.js"></script>
+  <script src="test_phase4appp_sim.js"></script>
+  <script src="tests_runner_4app.js"></script>
+  <script src="tests_runner_4ap.js"></script>
+  <script src="tests_runner_phase4a.js"></script>
+  <script src="tests_runner.js"></script>
+</body>
+</html>

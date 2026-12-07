@@ -1,0 +1,141 @@
+/* ui/state_ops.css
+ * 第四階段 4A 與 D-034 專用樣式（無動畫；不修改既有 ui/style.css，裁定 10）
+ */
+
+.ops-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #cfc4b0;
+  padding-bottom: 8px;
+}
+
+.ops-tab-btn {
+  padding: 6px 14px;
+  border: 1px solid #9c8d74;
+  background: #f4efe4;
+  color: #2b241c;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.ops-tab-btn.active {
+  background: #4e3b27;
+  color: #fffdf8;
+  border-color: #3a2b1c;
+  font-weight: bold;
+}
+
+.ops-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 14px;
+}
+
+.preview-box {
+  background: #faf6ec;
+  border: 1px solid #b8a88d;
+  padding: 12px;
+}
+
+.receipt-box {
+  background: #eef6ed;
+  border: 1px solid #4c7a4f;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.receipt-quote {
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 3px solid #7c6244;
+  font-style: italic;
+  color: #3d3125;
+}
+
+.risk-note {
+  color: #8c2d19;
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.btn-disabled-row {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.disabled-reason {
+  font-size: 12px;
+  color: #7c3b2b;
+  margin-top: 3px;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dash-card {
+  background: #faf7f0;
+  border: 1px solid #d4cab6;
+  padding: 8px 10px;
+}
+
+.dash-label {
+  font-size: 12px;
+  color: #665a4a;
+}
+
+.dash-val {
+  font-size: 16px;
+  font-weight: bold;
+  color: #241c14;
+  margin-top: 2px;
+}
+
+.dash-sub {
+  font-size: 11px;
+  color: #5e5344;
+  margin-top: 2px;
+}
+
+.summary-table,
+.city-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.summary-table th,
+.summary-table td,
+.city-table th,
+.city-table td {
+  border: 1px solid #d2c8b4;
+  padding: 5px 7px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.summary-table th,
+.city-table th {
+  background: #ede6d6;
+}
+
+.delta-up { color: #1b5e20; font-weight: bold; }
+.delta-down { color: #9c2219; font-weight: bold; }
+
+.card-changed-highlight {
+  background: #fff7dc;
+  border: 2px solid #c58b1a;
+  padding: 8px;
+}
+
+.sparkline-wrap {
+  margin-top: 10px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}

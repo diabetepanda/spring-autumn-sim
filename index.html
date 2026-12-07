@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>列國權謀模擬 — 4A+ 遊戲體驗</title>
+  <link rel="stylesheet" href="ui/style.css">
+  <link rel="stylesheet" href="ui/map.css">
+  <link rel="stylesheet" href="ui/state_ops.css">
+  <link rel="stylesheet" href="ui/experience_4ap.css">
+  <link rel="stylesheet" href="ui/experience_4app.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title">列國權謀錄</h1>
+    <nav class="nav-tabs" aria-label="主選單">
+      <button id="tab-game" class="nav-btn active" type="button">選國開局</button>
+      <button id="tab-settings" class="nav-btn" type="button">設定與連線測試</button>
+    </nav>
+  </header>
+
+  <main id="app-root" class="app-main"></main>
+
+  <!-- 邏輯層（依相依順序載入，不使用 ES modules） -->
+  <script src="logic/namespace.js"></script>
+  <script src="logic/serialize.js"></script>
+  <script src="logic/serialize_fast.js"></script>
+  <script src="logic/rng.js"></script>
+  <script src="logic/storage_interface.js"></script>
+  <script src="logic/storage_local.js"></script>
+  <script src="logic/balance_const.js"></script>
+  <script src="logic/balance_travel.js"></script>
+  <script src="logic/balance_metrics.js"></script>
+  <script src="logic/balance_public.js"></script>
+  <script src="logic/balance_paths.js"></script>
+  <script src="logic/balance_country.js"></script>
+  <script src="logic/balance_check.js"></script>
+  <script src="logic/naming.js"></script>
+  <script src="logic/mapgen_layout.js"></script>
+  <script src="logic/mapgen.js"></script>
+  <script src="logic/worldgen_internal.js"></script>
+  <script src="logic/worldgen_diplomacy.js"></script>
+  <script src="logic/stateprofile.js"></script>
+  <script src="logic/worldgen.js"></script>
+  <script src="logic/turn_const.js"></script>
+  <script src="logic/turn_calendar.js"></script>
+  <script src="logic/turn_events_helpers.js"></script>
+  <script src="logic/turn_events.js"></script>
+  <script src="logic/turn_food_pop.js"></script>
+  <script src="logic/court_const.js"></script>
+  <script src="logic/court_init_helpers.js"></script>
+  <script src="logic/court_init.js"></script>
+  <script src="logic/court_reports.js"></script>
+  <script src="logic/court_succession.js"></script>
+  <script src="logic/court_rebel_split.js"></script>
+  <script src="logic/court_rebel.js"></script>
+  <script src="logic/court_recruit.js"></script>
+  <script src="logic/court_commands.js"></script>
+  <script src="logic/court_ai.js"></script>
+  <script src="logic/map_view.js"></script>
+  <script src="logic/court_view.js"></script>
+  <script src="logic/turn_intel_text.js"></script>
+  <script src="logic/turn_intel.js"></script>
+  <script src="logic/turn_stops.js"></script>
+  <script src="logic/turn_triggers.js"></script>
+  <script src="logic/turn_validate_4a.js"></script>
+  <script src="logic/turn_validate.js"></script>
+  <script src="logic/war_const.js"></script>
+  <script src="logic/war_routes.js"></script>
+  <script src="logic/war_util.js"></script>
+  <script src="logic/war_economy.js"></script>
+  <script src="logic/war_domestic.js"></script>
+  <script src="logic/war_combat.js"></script>
+  <script src="logic/war_conquest.js"></script>
+  <script src="logic/war_battle_step.js"></script>
+  <script src="logic/war_armies.js"></script>
+  <script src="logic/war_reports.js"></script>
+  <script src="logic/diplomacy.js"></script>
+  <script src="logic/directive_score.js"></script>
+  <script src="logic/directive_engine.js"></script>
+  <script src="logic/command_preview.js"></script>
+  <script src="logic/state_view_4a.js"></script>
+  <script src="logic/exp4ap_const.js"></script>
+  <script src="logic/exp4app_const.js"></script>
+  <script src="logic/memorial_templates_a.js"></script>
+  <script src="logic/memorial_templates_b.js"></script>
+  <script src="logic/audience_templates.js"></script>
+  <script src="logic/memorial_select.js"></script>
+  <script src="logic/memorial_engine.js"></script>
+  <script src="logic/memorial_resolve.js"></script>
+  <script src="logic/audience_resolve.js"></script>
+  <script src="logic/audience_engine.js"></script>
+  <script src="logic/audience_session.js"></script>
+  <script src="logic/event_rank.js"></script>
+  <script src="logic/character_tags.js"></script>
+  <script src="logic/relations_graph.js"></script>
+  <script src="logic/relations_columns.js"></script>
+  <script src="logic/diplomacy_rebel.js"></script>
+  <script src="logic/diplomacy_cards.js"></script>
+  <script src="logic/assault_intel.js"></script>
+  <script src="logic/assault_sim.js"></script>
+  <script src="logic/assault_estimate.js"></script>
+  <script src="logic/assault_recommend.js"></script>
+  <script src="logic/turn_engine_helpers.js"></script>
+  <script src="logic/turn_engine.js"></script>
+  <script src="logic/session_helpers.js"></script>
+  <script src="logic/session_turn.js"></script>
+  <script src="logic/session_court.js"></script>
+  <script src="logic/session_state.js"></script>
+  <script src="logic/session_4ap.js"></script>
+  <script src="logic/session.js"></script>
+  <script src="logic/session_4app.js"></script>
+  <script src="logic/map_labels_geom.js"></script>
+  <script src="logic/map_plates.js"></script>
+  <script src="logic/map_geom.js"></script>
+  <script src="logic/ai_errors.js"></script>
+  <script src="logic/ai_client.js"></script>
+
+  <!-- 畫面層 -->
+  <script src="ui/map_labels.js"></script>
+  <script src="ui/map_interact.js"></script>
+  <script src="ui/map_svg_layers.js"></script>
+  <script src="ui/map_svg.js"></script>
+  <script src="ui/screen_select.js"></script>
+  <script src="ui/screen_court.js"></script>
+  <script src="ui/screen_city_panel.js"></script>
+  <script src="ui/panel_military_tab.js"></script>
+  <script src="ui/screen_state_ops.js"></script>
+  <script src="ui/panel_topbar.js"></script>
+  <script src="ui/panel_events.js"></script>
+  <script src="ui/panel_court_cards.js"></script>
+  <script src="ui/panel_memorials.js"></script>
+  <script src="ui/panel_court_tab.js"></script>
+  <script src="ui/panel_audience.js"></script>
+  <script src="ui/panel_relations_cols.js"></script>
+  <script src="ui/panel_diplomacy_cards.js"></script>
+  <script src="ui/panel_assault_advisor.js"></script>
+  <script src="ui/screen_game.js"></script>
+  <script src="ui/screen_settings.js"></script>
+  <script src="ui/main.js"></script>
+</body>
+</html>

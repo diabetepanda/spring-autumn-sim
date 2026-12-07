@@ -1,0 +1,119 @@
+/* ui/map.css
+ * 策略領土地圖仿古樣式（D-029）：獨立樣式表，不增加 style.css 行數。
+ * 規範：純系統字體堆疊、無外部圖片／字體、無動畫或過場特效。
+ */
+.map-stage {
+  position: relative;
+  background-color: #efe5cf;
+  border: 1px solid #b8a88e;
+  overflow: hidden;
+  user-select: none;
+}
+
+.map-svg-host {
+  width: 100%;
+  cursor: grab;
+  line-height: 0;
+}
+
+.map-svg-host.dragging {
+  cursor: grabbing;
+}
+
+.map-svg-host svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: "Kaiti TC", "BiauKai", "STKaiti", "DFKai-SB", "Songti TC", serif;
+}
+
+.map-zoom-bar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  z-index: 4;
+}
+
+.map-zoom-btn {
+  background-color: #f7f1e3;
+  color: #2b2219;
+  border: 1px solid #8f7f67;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: bold;
+  font-family: inherit;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.map-zoom-btn:hover {
+  background-color: #e8dcc4;
+}
+
+.map-tooltip {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  z-index: 6;
+  background-color: #fcf8ee;
+  color: #261e16;
+  border: 1px solid #7d6a52;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+  box-shadow: 1px 2px 5px rgba(43, 34, 25, 0.18);
+}
+
+.map-tooltip-title {
+  font-weight: bold;
+  font-size: 13px;
+  color: #5b251c;
+  margin-bottom: 2px;
+}
+
+.map-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  background-color: #f6f0e2;
+  border: 1px solid #d2c5ae;
+  font-size: 12px;
+  color: #4a3f33;
+  align-items: center;
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.map-container .map-legend-icon {
+  width: 24px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.game-map-inspect-bar {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background-color: #f7f1e3;
+  border: 1px solid #cfc2ab;
+  font-size: 13px;
+  color: #2e261d;
+}
+
+/* 4A+++ 地圖可讀性：遠方城名小字僅於懸停或放大至第二級以上時顯示 */
+.map-svg-host svg .map-lbl-city.is-far {
+  opacity: 0;
+}
+.map-svg-host svg.zoom-level-2 .map-lbl-city.is-far,
+.map-svg-host svg .map-lbl-city.is-far.is-hovered {
+  opacity: 1;
+}
