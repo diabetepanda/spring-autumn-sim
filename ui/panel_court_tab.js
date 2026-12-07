@@ -32,6 +32,21 @@
     var memView = Game.Session.getMemorialsView();
     var aud = memView && memView.audience ? memView.audience : null;
 
+    if (cardsView.situation && Game.UI.CourtSituation) {
+      Game.UI.CourtSituation.render(parent, cardsView.situation, onRerender, { cards: true });
+    }
+    var hiddenAcc = {};
+    if (cardsView.situation && cardsView.situation.accusations) {
+      cardsView.situation.accusations.forEach(function (a) { hiddenAcc[a.memorialId] = true; });
+    }
+    if (memView && memView.active && Object.keys(hiddenAcc).length) {
+      memView = {
+        active: memView.active.filter(function (m) { return !hiddenAcc[m.id]; }),
+        history: memView.history,
+        audience: memView.audience
+      };
+    }
+
     // 1. D-038 上朝入口列
     if (aud) {
       var bar = el('div', 'exp-audience-banner');

@@ -48,7 +48,11 @@
 
   function getCourtCardsView(world, cid, dynState) {
     if (!world || !cid || !dynState) { return null; }
-    return clone(Game.Exp4ap._cards.buildCourtCardsView(world, dynState, cid, Game.Court.DEFAULT_CONST, Game.Exp4ap.DEFAULT_CONST));
+    var view = Game.Exp4ap._cards.buildCourtCardsView(world, dynState, cid, Game.Court.DEFAULT_CONST, Game.Exp4ap.DEFAULT_CONST);
+    if (view && Game.Clarity && Game.Clarity.buildCourtSituation) {
+      view.situation = Game.Clarity.buildCourtSituation(world, dynState, cid, view);
+    }
+    return clone(view);
   }
 
   function getCourtGraphView(world, cid, dynState) {

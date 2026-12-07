@@ -61,6 +61,7 @@
         typeCode: type, typeLabel: type === '都' ? '國都' : (type === '關' ? '關隘' : '城邑'),
         importanceScore: score, importanceRank: 1,
         monthlyTax: tax, annualFoodYield: ne.foodYield || 0, monthlyFoodEquiv: Math.round((ne.foodYield || 0) / 12),
+        households: ne.pop || 0,
         manpowerCap: Math.floor((ne.pop || 0) * W.MAX_TROOPS_PER_POP),
         garrisonCount: gar,
         fortGrade: fortGrade(state.war.nodeDefenses[nid] || 1),

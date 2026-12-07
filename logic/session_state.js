@@ -10,12 +10,26 @@
 
   function getDashboardView(world, cid, dynState) {
     if (!world || !cid || !dynState || !dynState.war) { return null; }
-    return clone(Game.War._view.buildDashboardView(world, dynState, cid, Game.War.DEFAULT_CONST, Game.Court.DEFAULT_CONST));
+    var dash = Game.War._view.buildDashboardView(world, dynState, cid, Game.War.DEFAULT_CONST, Game.Court.DEFAULT_CONST);
+    if (dash && Game.ClarityText) {
+      dash.troopCapExplain = Game.ClarityText.explainTroopCap(dash.ledgerPop, Game.War.DEFAULT_CONST.MAX_TROOPS_PER_POP);
+    }
+    return clone(dash);
   }
 
   function getCityListView(world, cid, dynState) {
     if (!world || !cid || !dynState || !dynState.war) { return []; }
-    return clone(Game.War._view.buildCityListView(world, dynState, cid, Game.War.DEFAULT_CONST));
+    var W = Game.War.DEFAULT_CONST;
+    var cities = Game.War._view.buildCityListView(world, dynState, cid, W);
+    var cd = dynState.countries[cid];
+    var countryEx = Game.ClarityText ? Game.ClarityText.explainTroopCap(cd ? cd.population : 0, W.MAX_TROOPS_PER_POP) : null;
+    if (Game.Clarity && Game.Clarity.adviseCities) { Game.Clarity.adviseCities(world, dynState, cid, cities); }
+    var i;
+    for (i = 0; i < cities.length; i += 1) {
+      if (Game.ClarityText) { cities[i].capExplain = Game.ClarityText.explainTroopCap(cities[i].households || 0, W.MAX_TROOPS_PER_POP); }
+      if (countryEx) { cities[i].countryCap = countryEx.cap; cities[i].countryCapText = countryEx.text; }
+    }
+    return clone(cities);
   }
 
   function getNodeInspectView(world, cid, dynState, nodeId) {
@@ -39,6 +53,14 @@
         view.fortGrade = '不詳';
         view.garrisonIntelText = '不詳';
       }
+      var snap = dynState.perception && dynState.perception.countrySnapshots ? dynState.perception.countrySnapshots[view.ownerId] : null;
+      view.hasFoodIntel = Boolean(snap && snap.foodStatusCode && snap.foodStatusCode !== 'UNKNOWN');
+      view.foodPerceivedText = view.hasFoodIntel
+        ? (snap.foodStatusText + '（截至第 ' + snap.asOf.year + ' 年 ' + snap.asOf.month + ' 月）')
+        : '';
+      if (Game.ClarityText) { view.inspectLine = Game.ClarityText.composeForeignLine(view); }
+    } else if (view && view.isOwn && Game.Clarity && Game.Clarity.adviseOne) {
+      view.garrisonAdvice = Game.Clarity.adviseOne(world, dynState, cid, nodeId, null);
     }
     return clone(view);
   }

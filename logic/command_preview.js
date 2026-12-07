@@ -154,9 +154,18 @@
       } else if (cmd.type === 'RELIEF') {
         changes.push({ label: '民生賑濟', before: '待賑', after: '民心回升', direction: 'up' });
       } else if (cmd.type === 'ENCOURAGE_FARM') {
-        changes.push({ label: '下次秋收', before: '基準', after: '提升 +' + Math.round(W.ENCOURAGE_FARM_BONUS * 100) + '%', direction: 'up' });
+        var farmPlain = Game.ClarityText ? Game.ClarityText.harvestPlain(state, cid, W.ENCOURAGE_FARM_BONUS) : null;
+        changes.push({
+          label: '下次秋收', before: '基準',
+          after: farmPlain ? farmPlain.text : ('提升 +' + Math.round(W.ENCOURAGE_FARM_BONUS * 100) + '%'),
+          effectAmount: farmPlain ? farmPlain.amount : null, effectKind: 'harvestBonus', direction: 'up'
+        });
         effM = Math.max(1, ((B.HARVEST_MONTH - state.month + B.MONTHS_PER_YEAR) % B.MONTHS_PER_YEAR) || B.MONTHS_PER_YEAR);
       } else if (cmd.type === 'FORTIFY') {
+        var fortPlain = Game.ClarityText ? Game.ClarityText.fortifyPlain(state, cmd.nodeId, W.FORTIFY_DEFENSE_GAIN) : null;
+        if (fortPlain) {
+          changes.push({ label: '守備係數', before: fortPlain.before.toFixed(2), after: fortPlain.text, effectAmount: fortPlain.amount, effectKind: 'fortify', direction: 'up' });
+        }
         changes.push({ label: '城防工程', before: '未動工', after: '築城中（' + W.FORTIFY_MONTHS + ' 月完工）', direction: 'up' });
         effM = W.FORTIFY_MONTHS;
       }

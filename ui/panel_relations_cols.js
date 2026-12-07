@@ -9,6 +9,7 @@
 
   var _subMode = 'court';
   var _selectedCountryId = null;
+  var _courtFullOpen = false;
 
   function el(tag, cls, txt) {
     var d = document.createElement(tag);
@@ -164,8 +165,19 @@
     parent.appendChild(head);
 
     if (_subMode === 'court') {
-      var cData = Game.Session.getCourtColumnsView();
-      if (cData) { renderCourtColumns(parent, cData); }
+      var cards = Game.Session.getCourtCardsView ? Game.Session.getCourtCardsView() : null;
+      if (cards && cards.situation && Game.UI.CourtSituation) {
+        Game.UI.CourtSituation.render(parent, cards.situation, onRerender, { cards: false });
+      }
+      var toggle = el('button', 'btn btn-secondary exp-btn-sm', _courtFullOpen ? '收起完整關係分欄' : '展開完整關係分欄');
+      toggle.type = 'button';
+      toggle.id = 'btn-expand-court-graph';
+      toggle.addEventListener('click', function () { _courtFullOpen = !_courtFullOpen; onRerender(); });
+      parent.appendChild(toggle);
+      if (_courtFullOpen) {
+        var cData = Game.Session.getCourtColumnsView();
+        if (cData) { renderCourtColumns(parent, cData); }
+      }
     } else {
       var dData = Game.Session.getDiplomacyColumnsView();
       if (dData) { renderDiplomacyColumns(parent, dData, onRerender); }
