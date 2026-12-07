@@ -107,7 +107,13 @@
       return c.capExplain && c.capExplain.sum === c.capExplain.cap && c.capExplain.cap === c.manpowerCap &&
         c.countryCap === live.cap;
     });
-    var pass = liveSum === live.cap && live.cap === Math.floor(cd.population * rate) && cityOk && cities.length > 0;
+    var singleText = live.text.indexOf('合計') === -1;
+    var multi = Game.ClarityText.formatCapText([
+      { text: '戶口 2,000 × 每口可養 5.5 = 11,000', amount: 11000 },
+      { text: '其他 +500', amount: 500 }
+    ], 11500);
+    var multiOk = multi.indexOf('合計 11,500') !== -1;
+    var pass = liveSum === live.cap && live.cap === Math.floor(cd.population * rate) && cityOk && cities.length > 0 && singleText && multiOk;
     return { pass: pass, detail: live.text };
   }
 
@@ -243,12 +249,70 @@
     return { pass: Boolean(hasIntelOk && hiddenOk && foodOk), detail: view ? view.inspectLine : '' };
   }
 
+  function factionsConsistent(factions) {
+    var i;
+    for (i = 0; i < factions.length; i += 1) {
+      var f = factions[i];
+      var omitted = f.omittedCount || 0;
+      if (f.memberCount !== (f.memberNames || []).length + omitted) { return false; }
+      if (f.memberCount <= 0) { return false; }
+    }
+    return factions.length > 0;
+  }
+
+  function campNamed(factions, needle) {
+    var i;
+    for (i = 0; i < factions.length; i += 1) {
+      if (factions[i].title.indexOf(needle) !== -1) { return factions[i]; }
+    }
+    return null;
+  }
+
+  function runTest61FactionListAndStability() {
+    var packed = Game.Clarity.packFactionNames([
+      { title: '甲', name: '一' }, { title: '甲', name: '二' }, { title: '甲', name: '三' },
+      { title: '甲', name: '四' }, { title: '甲', name: '五' }
+    ], 4);
+    var packOk = packed.memberCount === 5 && packed.memberNames.length === 4 && packed.omittedCount === 1 &&
+      packed.memberCount === packed.memberNames.length + packed.omittedCount;
+
+    var ctx = boot('ACCUSE_1');
+    var before = Game.Clarity.buildCourtSituation(ctx.world, ctx.state, ctx.pid, null);
+    var step = Game.Turn.stepOneMonth(ctx.world, ctx.state, ctx.pid, ctx.B, ctx.T, { isFastForward: true, consecutiveMonths: 1 });
+    if (!step.ok) { return { pass: false, detail: '回合失敗' }; }
+    var after = Game.Clarity.buildCourtSituation(ctx.world, step.nextState, ctx.pid, null);
+    var yan0 = campNamed(before.factions, '偃');
+    var nan0 = campNamed(before.factions, '南宮');
+    var yan1 = campNamed(after.factions, '偃');
+    var nan1 = campNamed(after.factions, '南宮');
+    var stable = yan0 && nan0 && yan1 && nan1 &&
+      yan1.memberCount === yan0.memberCount && nan1.memberCount === nan0.memberCount &&
+      nan1.memberNames.join('、').indexOf('南宮元直') !== -1 &&
+      yan1.memberCount < 7;
+    var countsOk = factionsConsistent(before.factions) && factionsConsistent(after.factions);
+
+    var bridged = Game.Serialize.deepClone(step.nextState);
+    Game.Exp4ap._rel.recordCourtRelation(bridged, 'M_C01_01', 'M_C01_03', 'ally', 'confirmed', '測試用結盟邊', 1, 4);
+    var afterAlly = Game.Clarity.buildCourtSituation(ctx.world, bridged, ctx.pid, null);
+    var allyOk = campNamed(afterAlly.factions, '偃').memberCount === yan0.memberCount &&
+      campNamed(afterAlly.factions, '南宮').memberCount === nan0.memberCount;
+
+    var acc = after.accusations.filter(function (a) { return a.templateId === 'C04'; })[0];
+    var copyOk = after.actionTitle.indexOf('沿用') === -1 && acc && acc.options.length === 3 &&
+      acc.options.every(function (o) { return o.effectText && o.effectText.indexOf('沿用') === -1; });
+    return {
+      pass: packOk && stable && countsOk && allyOk && copyOk,
+      detail: (yan1 ? yan1.title + yan1.memberCount : '?') + '/' + (nan1 ? nan1.memberNames.join('、') : '?')
+    };
+  }
+
   globalScope.GameTestPhase4b1 = {
     runTest55GarrisonIgnoresTruth: runTest55GarrisonIgnoresTruth,
     runTest56UnknownWithoutIntel: runTest56UnknownWithoutIntel,
     runTest57CapBreakdown: runTest57CapBreakdown,
     runTest58EffectMatches: runTest58EffectMatches,
     runTest59EvidencePerceptionOnly: runTest59EvidencePerceptionOnly,
-    runTest60InspectLine: runTest60InspectLine
+    runTest60InspectLine: runTest60InspectLine,
+    runTest61FactionListAndStability: runTest61FactionListAndStability
   };
 })(window);

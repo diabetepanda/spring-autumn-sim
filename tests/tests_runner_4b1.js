@@ -16,6 +16,7 @@
     var t58 = T.runTest58EffectMatches();
     var t59 = T.runTest59EvidencePerceptionOnly();
     var t60 = T.runTest60InspectLine();
+    var t61 = T.runTest61FactionListAndStability();
     return {
       rows: [
         { id: 55, name: 'D-044 改真實兵力而感知不變時，建議守軍不變', pass: t55.pass },
@@ -23,9 +24,10 @@
         { id: 57, name: 'D-045 兵力上限拆解各項加總等於實際上限', pass: t57.pass },
         { id: 58, name: 'D-046 科技白話估算與實際效果誤差 ≤ 1%', pass: t58.pass },
         { id: 59, name: 'D-047 證據強弱只依感知資料', pass: t59.pass },
-        { id: 60, name: 'D-048 有情報時資訊列不再出現遠邦虛實不詳', pass: t60.pass }
+        { id: 60, name: 'D-048 有情報時資訊列不再出現遠邦虛實不詳', pass: t60.pass },
+        { id: 61, name: 'D-049 朝堂派系人數與名單一致，且不因結盟邊或舉報塌縮', pass: t61.pass }
       ],
-      t55: t55, t56: t56, t57: t57, t58: t58, t59: t59, t60: t60
+      t55: t55, t56: t56, t57: t57, t58: t58, t59: t59, t60: t60, t61: t61
     };
   }
 

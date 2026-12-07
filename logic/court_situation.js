@@ -68,8 +68,65 @@
   function optionLabels(templateId) {
     var tpl = Game.Exp4ap._memEngine.findTemplateById(templateId);
     if (!tpl || !tpl.options) { return []; }
-    return tpl.options.map(function (o) { return { id: o.id, label: o.label }; });
+    var book = (C().ACCUSATION_EFFECTS && C().ACCUSATION_EFFECTS[templateId]) || {};
+    return tpl.options.map(function (o) {
+      return { id: o.id, label: o.label, effectText: book[o.id] || '' };
+    });
   }
+
+  function cmpId(a, b) { return a < b ? -1 : (a > b ? 1 : 0); }
+
+  /**
+   * 摘要派系只連「同宗」邊。結盟／舉薦／結黨傳聞會把不同姓連成一片，
+   * 一件奏章同月抵達的 ally 邊就會把南宮黨併進偃黨；那種連通留給完整關係分欄。
+   */
+  function clanComponents(state, cards) {
+    var all = (cards.top6 || []).concat(cards.others || []);
+    var byId = {};
+    var adj = {};
+    all.forEach(function (m) { byId[m.id] = m; adj[m.id] = []; });
+    var rels = (state.perception && state.perception.courtRelations) ? state.perception.courtRelations : {};
+    Object.keys(rels).sort().forEach(function (k) {
+      var e = rels[k];
+      if (!e || e.kind !== 'clan' || !byId[e.fromId] || !byId[e.toId]) { return; }
+      adj[e.fromId].push(e.toId);
+      adj[e.toId].push(e.fromId);
+    });
+    var visited = {};
+    var comps = [];
+    all.forEach(function (m) {
+      if (visited[m.id]) { return; }
+      var q = [m.id];
+      var comp = [];
+      visited[m.id] = true;
+      while (q.length > 0) {
+        var cur = q.shift();
+        comp.push(byId[cur]);
+        (adj[cur] || []).forEach(function (nb) {
+          if (!visited[nb]) { visited[nb] = true; q.push(nb); }
+        });
+      }
+      comp.sort(function (a, b) {
+        if (b.powerRank !== a.powerRank) { return b.powerRank - a.powerRank; }
+        return cmpId(a.id, b.id);
+      });
+      comps.push(comp);
+    });
+    return comps;
+  }
+
+  function packFactionNames(members, limit) {
+    var cap = typeof limit === 'number' ? limit : C().SITUATION_FACTION_NAMES;
+    var shown = members.slice(0, cap);
+    var omitted = Math.max(0, members.length - shown.length);
+    return {
+      memberCount: members.length,
+      memberNames: shown.map(function (m) { return m.title + m.name; }),
+      omittedCount: omitted
+    };
+  }
+
+  function packMembers(members) { return packFactionNames(members); }
 
   function buildAccusations(state, cards) {
     var c = C();
@@ -98,19 +155,71 @@
     return out;
   }
 
-  function buildFactions(columnsView) {
+  function buildFactions(state, cards) {
     var c = C();
-    var cols = (columnsView && columnsView.columns) ? columnsView.columns : [];
-    return cols.slice(0, c.SITUATION_MAX_FACTIONS).map(function (col) {
-      var names = (col.members || []).slice(0, c.SITUATION_FACTION_NAMES).map(function (m) {
-        return m.title + m.name;
-      });
+    var comps = clanComponents(state, cards);
+    var named = comps.filter(function (cp) { return cp.length >= 2; });
+    var neutral = [];
+    comps.filter(function (cp) { return cp.length < 2; }).forEach(function (cp) {
+      neutral = neutral.concat(cp);
+    });
+    named.sort(function (a, b) {
+      if (b[0].powerRank !== a[0].powerRank) { return b[0].powerRank - a[0].powerRank; }
+      return cmpId(a[0].id, b[0].id);
+    });
+    var used = {};
+    var slots = named.map(function (cp, idx) {
+      var leader = cp[0];
+      var title = leader.surname + '黨';
+      if (used[title]) { title = leader.name + '派'; }
+      used[title] = true;
+      var packed = packMembers(cp);
       return {
-        id: col.id,
-        title: col.title,
-        memberCount: (col.members || []).length,
-        memberNames: names,
-        accentColor: col.accentColor || '#6f6558'
+        id: 'CLAN_' + (idx + 1),
+        title: title,
+        memberCount: packed.memberCount,
+        memberNames: packed.memberNames,
+        omittedCount: packed.omittedCount,
+        accentColor: leader.factionColor || '#6f6558',
+        members: cp
+      };
+    });
+    if (neutral.length > 0) {
+      var packedN = packMembers(neutral);
+      slots.push({
+        id: 'CLAN_NEUTRAL',
+        title: '中立',
+        memberCount: packedN.memberCount,
+        memberNames: packedN.memberNames,
+        omittedCount: packedN.omittedCount,
+        accentColor: '#6f6558',
+        members: neutral
+      });
+    }
+    var maxN = c.SITUATION_MAX_FACTIONS;
+    if (slots.length > maxN) {
+      var keep = slots.slice(0, maxN - 1);
+      var restMembers = [];
+      slots.slice(maxN - 1).forEach(function (slot) { restMembers = restMembers.concat(slot.members); });
+      var packedR = packMembers(restMembers);
+      keep.push({
+        id: 'CLAN_OTHER',
+        title: '其他',
+        memberCount: packedR.memberCount,
+        memberNames: packedR.memberNames,
+        omittedCount: packedR.omittedCount,
+        accentColor: '#6f6558'
+      });
+      slots = keep;
+    }
+    return slots.map(function (slot) {
+      return {
+        id: slot.id,
+        title: slot.title,
+        memberCount: slot.memberCount,
+        memberNames: slot.memberNames,
+        omittedCount: slot.omittedCount,
+        accentColor: slot.accentColor
       };
     });
   }
@@ -146,17 +255,16 @@
       world, state, playerCid, Game.Court.DEFAULT_CONST, Game.Exp4ap.DEFAULT_CONST
     );
     if (!cards) { return null; }
-    var columns = Game.Exp4app._relCols.buildCourtColumnsView(
-      world, state, playerCid, Game.Court.DEFAULT_CONST, Game.Exp4ap.DEFAULT_CONST, Game.Exp4app.DEFAULT_CONST
-    );
     var accusations = buildAccusations(state, cards);
     return {
-      factions: buildFactions(columns),
+      factions: buildFactions(state, cards),
       tasks: buildTasks(accusations, state),
-      accusations: accusations
+      accusations: accusations,
+      actionTitle: C().ACCUSATION_ACTION_TITLE
     };
   }
 
   Game.Clarity.gradeEvidence = gradeEvidence;
   Game.Clarity.buildCourtSituation = buildCourtSituation;
+  Game.Clarity.packFactionNames = packFactionNames;
 })(window.Game);

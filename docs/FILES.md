@@ -181,7 +181,7 @@
 | `logic/clarity_const.js` | D-044～D-048 資訊清楚化顯示常數與白話文案（深凍結，不改既有公式） |
 | `logic/clarity_text.js` | D-045 兵力上限拆解、D-046 效果白話估算、D-048 他國城池資訊列（只用於顯示） |
 | `logic/garrison_advice.js` | D-044 守城建議兵力（只讀感知守軍與已抵達傳報，沿用攻城模擬，快取） |
-| `logic/court_situation.js` | D-047 朝堂局勢摘要、派系顯示分群與彈劾證據強弱（不改朝堂機制） |
+| `logic/court_situation.js` | D-047／D-049 朝堂局勢摘要（同宗分群）、彈劾證據與處置白話（不改朝堂機制） |
 | `tests/test_phase4appp.js` | 4A+++ 測試 50～53（真相隔離、無副作用可重現、建議兵力最小檔位、承認新國數值一致） |
 | `tests/test_phase4appp_sim.js` | 4A+++ 測試 54（新鮮情報勝算校準與貼近真人 50×120 上朝模擬，僅回報） |
 | `tests/test_phase4b1_clarity.js` | 4B-1 測試 55～60（守軍感知隔離、上限拆解、效果估算、證據強弱、資訊列） |

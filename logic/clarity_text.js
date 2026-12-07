@@ -52,8 +52,16 @@
       cap: cap,
       items: [item],
       sum: cap,
-      text: item.text + '；合計 ' + formatComma(cap)
+      text: formatCapText([item], cap)
     };
+  }
+
+  /** 只有一項時不寫合計；兩項以上才在句尾加「合計」。 */
+  function formatCapText(items, cap) {
+    var list = items || [];
+    var body = list.map(function (it) { return it.text; }).join('；');
+    if (list.length <= 1) { return body; }
+    return body + '；合計 ' + formatComma(cap);
   }
 
   function playerCountry(state, cid) {
@@ -183,6 +191,7 @@
   Game.ClarityText = {
     formatComma: formatComma,
     explainTroopCap: explainTroopCap,
+    formatCapText: formatCapText,
     harvestMarginal: harvestMarginal,
     harvestPlain: harvestPlain,
     popPlain: popPlain,

@@ -35,12 +35,31 @@
     COPY_BORDER_DEFENSE: '邊城守備係數提高 {raw}，以你邊境城現況約從 {before} 升至 {after}',
     COPY_FORTIFY: '此城守備係數提高 {raw}，約從 {before} 升至 {after}',
 
-    // D-047 朝堂局勢（只用於顯示）
+    // D-047／D-049 朝堂局勢（只用於顯示）。摘要派系只依同宗，不把結盟傳聞併入。
     SITUATION_MAX_FACTIONS: 3,
     SITUATION_MAX_TASKS: 2,
     SITUATION_FACTION_NAMES: 4,
     ACCUSATION_TEMPLATE_IDS: ['C01', 'C04', 'P03'],
     ACCUSATION_LABELS: { C01: '彈劾', C04: '舉報', P03: '密奏' },
+    ACCUSATION_ACTION_TITLE: '你可以這樣處置',
+    // 只寫奏章公開效果，不寫是否真的通敵等隱藏真相
+    ACCUSATION_EFFECTS: {
+      C01: {
+        approve: '削被彈劾者的帳面兵權，約三個月後才見朝野反應，此刻不能斷定誰是誰非。',
+        reject: '不貶罰。彈劾的人會失意，朝中爭執仍在。',
+        compromise: '暫不貶罰，改派人暗訪，約三個月回報。'
+      },
+      C04: {
+        approve: '先削被舉報者的帳面兵權，約兩個月後才知這份密奏有無實據。',
+        reject: '當成流言，不收兵權。舉報的人會失意；若日後證明屬實，則留下後患。',
+        compromise: '暫不收權，派人暗訪，約三個月回報。'
+      },
+      P03: {
+        approve: '削被議者的帳面兵權，其人會更怨望。',
+        reject: '不削兵權。進言的人會寒心。',
+        compromise: '少削一些兵權，並從府庫撥錢安撫。'
+      }
+    },
 
     // 證據強弱只吃玩家已見資料：奏報核實、已抵達徵兆、已確認的朝堂關係
     EVIDENCE_MIN_VERIFIED: 2,

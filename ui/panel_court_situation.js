@@ -27,7 +27,9 @@
         var card = el('div', 'court-sit-faction');
         card.style.borderTopColor = f.accentColor || '#6f6558';
         card.appendChild(el('strong', '', f.title + '（' + f.memberCount + '）'));
-        card.appendChild(el('div', 'seed-meta', f.memberNames.length ? f.memberNames.join('、') : '無人'));
+        var nameLine = f.memberNames && f.memberNames.length ? f.memberNames.join('、') : '無人';
+        if (f.omittedCount > 0) { nameLine += '（另有 ' + f.omittedCount + ' 人未列）'; }
+        card.appendChild(el('div', 'seed-meta', nameLine));
         facRow.appendChild(card);
       });
     }
@@ -50,8 +52,10 @@
       card.appendChild(el('strong', '', '【' + a.kindLabel + '】' + a.accuserTitle + a.accuserName + ' 告 ' + a.accusedTitle + a.accusedName));
       card.appendChild(el('div', '', '理由：' + a.reason));
       card.appendChild(el('div', 'accuse-tier', '證據：' + a.evidenceTier));
-      var row = el('div', 'exp-mem-opts');
+      card.appendChild(el('div', 'seed-meta', situation.actionTitle || '你可以這樣處置'));
+      var row = el('div', 'accuse-actions');
       (a.options || []).forEach(function (o) {
+        var col = el('div', 'accuse-choice');
         var b = el('button', 'btn btn-secondary exp-btn-sm', o.label);
         b.type = 'button';
         b.addEventListener('click', function () {
@@ -59,9 +63,10 @@
           if (!res.ok) { card.appendChild(el('div', 'notice notice-error', res.message)); return; }
           if (typeof onRerender === 'function') { onRerender(); }
         });
-        row.appendChild(b);
+        col.appendChild(b);
+        if (o.effectText) { col.appendChild(el('div', 'seed-meta', o.effectText)); }
+        row.appendChild(col);
       });
-      card.appendChild(el('div', 'seed-meta', '處置（沿用原奏章效果）'));
       card.appendChild(row);
       parent.appendChild(card);
     });
