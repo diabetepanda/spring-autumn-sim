@@ -10,6 +10,15 @@
   background: #f5ecdc; border: 1px solid #b58d5c; border-left: 4px solid #7d2424;
 }
 .exp-audience-banner-info { min-width: 0; flex: 1 1 auto; }
+.is-garrison-short { color: #9d1c1c; font-weight: bold; }
+.court-sit { border: 1px solid #c4b49a; background: #fbf6ec; padding: 8px; margin-bottom: 8px; }
+.court-sit-factions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.court-sit-faction { flex: 1 1 30%; min-width: 0; border: 1px solid #d9cbb6; border-top: 3px solid #6f6558; background: #fffdf8; padding: 4px 6px; }
+.accuse-card { border: 1px solid #b08968; background: #fff; padding: 6px 8px; margin: 6px 0; }
+.accuse-tier { font-weight: bold; margin: 2px 0; }
+.accuse-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.accuse-choice { flex: 1 1 30%; min-width: 140px; }
+
 .exp-urgent-heading {
   font-weight: bold; font-size: 12px; color: #8b1e1e;
   margin: 4px 0 4px 0; padding: 2px 6px;

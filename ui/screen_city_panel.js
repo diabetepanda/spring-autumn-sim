@@ -120,7 +120,10 @@
     var panel = el('div', 'panel');
     var sumTax = cities.reduce(function (s, c) { return s + c.monthlyTax; }, 0);
     var sumFood = cities.reduce(function (s, c) { return s + c.annualFoodYield; }, 0);
-    panel.appendChild(el('h3', 'section-heading', '我國城池清單（共 ' + cities.length + ' 座｜月稅合計 ' + sumTax + '｜年糧合計 ' + sumFood + '）'));
+    var capHead = (cities[0] && cities[0].countryCapText)
+      ? ('｜全國兵力上限 ' + cities[0].countryCap + '（' + cities[0].countryCapText + '）')
+      : '';
+    panel.appendChild(el('h3', 'section-heading', '我國城池清單（共 ' + cities.length + ' 座｜月稅合計 ' + sumTax + '｜年糧合計 ' + sumFood + capHead + '）'));
     if (cities.length === 0) {
       panel.appendChild(el('p', 'dash-sub', '本國已無所屬城池。'));
       parent.appendChild(panel);
@@ -134,8 +137,23 @@
       tr.appendChild(el('td', '', '#' + c.importanceRank));
       tr.appendChild(el('td', '', c.name));
       tr.appendChild(el('td', '', c.typeLabel));
-      tr.appendChild(el('td', '', '稅 +' + c.monthlyTax + '／月｜年糧 ' + c.annualFoodYield + '（月均 ' + c.monthlyFoodEquiv + '）｜兵源上限 ' + c.manpowerCap));
-      tr.appendChild(el('td', '', '守軍約 ' + c.garrisonCount + '｜' + c.fortGrade + (c.fortifyRemainingMonths > 0 ? '（築城餘 ' + c.fortifyRemainingMonths + ' 月）' : '')));
+      var capTxt = '兵源上限 ' + c.manpowerCap + (c.capExplain ? ('（' + c.capExplain.text + '）') : '');
+      tr.appendChild(el('td', '', '稅 +' + c.monthlyTax + '／月｜年糧 ' + c.annualFoodYield + '（月均 ' + c.monthlyFoodEquiv + '）｜' + capTxt));
+      var garTd = el('td');
+      var adv = c.garrisonAdvice;
+      var short = adv && typeof adv.recommendedCount === 'number' && c.garrisonCount < adv.recommendedCount;
+      var garLine = el('div', short ? 'is-garrison-short' : '');
+      if (adv && adv.hasThreatIntel && typeof adv.recommendedCount === 'number') {
+        garLine.textContent = '守軍 現有 ' + c.garrisonCount + '／建議至少 ' + adv.recommendedCount;
+      } else if (adv) {
+        garLine.textContent = '守軍 現有 ' + c.garrisonCount + '／' + adv.recommendText;
+      } else {
+        garLine.textContent = '守軍約 ' + c.garrisonCount;
+      }
+      garTd.appendChild(garLine);
+      garTd.appendChild(el('div', '', c.fortGrade + (c.fortifyRemainingMonths > 0 ? '（築城餘 ' + c.fortifyRemainingMonths + ' 月）' : '')));
+      if (adv && adv.basisText) { garTd.appendChild(el('div', 'dash-sub', adv.basisText)); }
+      tr.appendChild(garTd);
       var sTd = el('td');
       sTd.appendChild(el('div', '', c.strategicText));
       sTd.appendChild(el('div', 'dash-sub', c.lossImpactText));
@@ -154,8 +172,16 @@
       return;
     }
     if (info.isOwn) {
-      container.textContent = '【我國城池 #' + info.importanceRank + '】' + info.name + '（' + info.typeLabel + '）｜月稅 +' + info.monthlyTax +
-        '｜年糧 ' + info.annualFoodYield + '｜守軍約 ' + info.garrisonCount + '｜城防：' + info.fortGrade + '｜' + info.strategicText + '｜' + info.lossImpactText;
+      var ownAdv = info.garrisonAdvice;
+      var ownGar = (ownAdv && ownAdv.hasThreatIntel && typeof ownAdv.recommendedCount === 'number')
+        ? ('守軍 現有 ' + info.garrisonCount + '／建議至少 ' + ownAdv.recommendedCount)
+        : (ownAdv ? ('守軍 現有 ' + info.garrisonCount + '／' + ownAdv.recommendText) : ('守軍約 ' + info.garrisonCount));
+      var ownEl = el('div', (ownAdv && typeof ownAdv.recommendedCount === 'number' && info.garrisonCount < ownAdv.recommendedCount) ? 'is-garrison-short' : '');
+      ownEl.textContent = '【我國城池 #' + info.importanceRank + '】' + info.name + '（' + info.typeLabel + '）｜月稅 +' + info.monthlyTax +
+        '｜年糧 ' + info.annualFoodYield + '｜' + ownGar + '｜城防：' + info.fortGrade + '｜' + info.strategicText + '｜' + info.lossImpactText;
+      container.appendChild(ownEl);
+    } else if (info.inspectLine) {
+      container.textContent = info.inspectLine;
     } else {
       var garTxt = info.garrisonIntelText || '不詳';
       container.textContent = '【他國城池】' + info.ownerName + (info.isMajor ? '國' : '（小邦）') + ' · ' + info.name + '（' + info.typeLabel + '）｜' +

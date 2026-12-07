@@ -169,6 +169,7 @@
 | `ui/panel_relations_cols.js` | D-039 朝廷分欄與外交五欄 UI（中立／不詳採精簡國色標籤網格；取代 `ui/graph_svg.js` 引用） |
 | `ui/panel_diplomacy_cards.js` | D-040 / D-043 外交國家資訊卡 UI（含叛變出處與遠方國家一行精簡卡） |
 | `ui/panel_assault_advisor.js` | D-042 軍事面板勝算估計／推薦武將與點地圖敵城出兵小窗 UI |
+| `ui/panel_court_situation.js` | D-047 朝堂局勢摘要與彈劾／舉報卡純繪製 |
 | `ui/experience_4app.css` | 4A++ / 4A+++ 專用樣式表（零動畫、1280×800 一屏、大地圖朝廷卡防截斷） |
 | `logic/assault_intel.js` | D-042 玩家認知城防與守軍情報初始化與月度刷新（零真相鍵） |
 | `logic/assault_sim.js` | 從 `assault_estimate.js` 拆出之單次攻城／野戰模擬與公開資訊武將分布抽樣 |
@@ -177,8 +178,15 @@
 | `ui/map_svg_layers.js` | 從 `ui/map_svg.js` 拆出之道路、節點、軍隊與行軍預覽 SVG 圖層建構 |
 | `ui/panel_military_tab.js` | 從 `ui/screen_state_ops.js` 拆出之軍事分頁與地圖出兵聯動 |
 | `logic/diplomacy_rebel.js` | D-043 承認叛變新國得失說明預覽與實際關係數值同步 |
+| `logic/clarity_const.js` | D-044～D-048 資訊清楚化顯示常數與白話文案（深凍結，不改既有公式） |
+| `logic/clarity_text.js` | D-045 兵力上限拆解、D-046 效果白話估算、D-048 他國城池資訊列（只用於顯示） |
+| `logic/garrison_advice.js` | D-044 守城建議兵力（只讀感知守軍與已抵達傳報，沿用攻城模擬，快取） |
+| `logic/court_situation.js` | D-047／D-049 朝堂局勢摘要（同宗分群）、彈劾證據與處置白話（不改朝堂機制） |
 | `tests/test_phase4appp.js` | 4A+++ 測試 50～53（真相隔離、無副作用可重現、建議兵力最小檔位、承認新國數值一致） |
 | `tests/test_phase4appp_sim.js` | 4A+++ 測試 54（新鮮情報勝算校準與貼近真人 50×120 上朝模擬，僅回報） |
+| `tests/test_phase4b1_clarity.js` | 4B-1 測試 55～60（守軍感知隔離、上限拆解、效果估算、證據強弱、資訊列） |
+| `tests/tests_runner_4b1.js` | 測試 55～60 串接（不改既有測試判定） |
+| `tests/node_run.js` | Node 無頭執行既有測試頁的輔助（需本機 jsdom；不改測試判定） |
 | `tests/tests_runner_phase4a.js` | 測試 29～44 串接與報表渲染器 |
 | `tests/headless_boot.js` | JavaScriptCore 無頭邏輯層載入器（終端機驗證輔助） |
 | `tests/headless_worldhash.js` | JavaScriptCore 200 種子 `worldHash` 重算驗證腳本 |

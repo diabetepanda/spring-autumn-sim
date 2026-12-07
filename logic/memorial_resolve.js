@@ -195,10 +195,17 @@
       changes.push({ label: '士氣（趨勢）', before: '現狀', after: imm.morale > 0 ? '回升' : '下降', delta: 0, direction: imm.morale > 0 ? 'up' : 'down' });
     }
     if (imm.harvestBonus) {
-      changes.push({ label: '下次秋收', before: '基準', after: '提升 +' + Math.round(imm.harvestBonus * 100) + '%', delta: 0, direction: 'up' });
+      var hPlain = Game.ClarityText ? Game.ClarityText.harvestPlain(state, cid, imm.harvestBonus) : null;
+      changes.push({
+        label: '下次秋收', before: '基準',
+        after: hPlain ? hPlain.text : ('提升 +' + Math.round(imm.harvestBonus * 100) + '%'),
+        delta: hPlain ? hPlain.amount : 0, effectAmount: hPlain ? hPlain.amount : null, effectKind: 'harvestBonus', direction: 'up'
+      });
     }
 
     var attLists = classifyAttitudeLists(mem, opt);
+    var hint = opt.delayedPublicHint || null;
+    if (opt.delayed && Game.ClarityText) { hint = Game.ClarityText.augmentDelayedHint(state, cid, opt.delayed, hint); }
     var effM = opt.delayed ? opt.delayed.months : (imm.startInvestigation ? Game.Court.DEFAULT_CONST.INVESTIGATE_MONTHS : 0);
     return {
       ok: true, code: 'OK',
@@ -206,7 +213,7 @@
       changes: changes,
       risks: (opt.risks || []).slice(),
       effectMonths: effM,
-      delayedPublicHint: opt.delayedPublicHint || null,
+      delayedPublicHint: hint,
       satisfiedNames: attLists.satisfied,
       dissatisfiedNames: attLists.dissatisfied
     };

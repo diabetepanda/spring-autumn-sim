@@ -28,10 +28,13 @@
       if (cd.treasury < cost) { return no('NO_TREASURY', '府庫不足（需 ' + cost + '，現有 ' + cd.treasury + '）。'); }
       var busy = Boolean(flags && flags.isFarmBusy);
       var orderLoss = busy ? W.CONSCRIPT_BUSY_ORDER_LOSS : W.CONSCRIPT_ORDER_LOSS;
+      var busyPlain = (busy && Game.ClarityText)
+        ? Game.ClarityText.harvestPlain(state, cid, -W.CONSCRIPT_BUSY_HARVEST_PENALTY).text
+        : ('當年秋收將打折 ' + Math.round(W.CONSCRIPT_BUSY_HARVEST_PENALTY * 100) + '%');
       c = {
         ok: true, code: 'OK', cost: { treasury: cost },
         preview: '徵兵約 ' + amount + ' 人，府庫 -' + cost + '，民心 -' + orderLoss +
-          (busy ? '；農忙月徵兵，當年秋收將打折 ' + Math.round(W.CONSCRIPT_BUSY_HARVEST_PENALTY * 100) + '%' : ''),
+          (busy ? ('；' + busyPlain) : ''),
         apply: function () {
           cd.troops += amount;
           cd.treasury -= cost;
@@ -123,7 +126,9 @@
       if (cd.treasury < W.ENCOURAGE_FARM_COST) { return no('NO_TREASURY', '府庫不足（需 ' + W.ENCOURAGE_FARM_COST + '）。'); }
       c = {
         ok: true, code: 'OK', cost: { treasury: W.ENCOURAGE_FARM_COST },
-        preview: '府庫 -' + W.ENCOURAGE_FARM_COST + '，下次收成 +' + Math.round(W.ENCOURAGE_FARM_BONUS * 100) + '%',
+        preview: '府庫 -' + W.ENCOURAGE_FARM_COST + '，' +
+          (Game.ClarityText ? Game.ClarityText.harvestPlain(state, cid, W.ENCOURAGE_FARM_BONUS).text
+            : ('下次收成 +' + Math.round(W.ENCOURAGE_FARM_BONUS * 100) + '%')),
         apply: function () {
           cd.treasury -= W.ENCOURAGE_FARM_COST;
           cd.pendingHarvestBonus = Math.min(W.ENCOURAGE_FARM_BONUS_CAP, u.r2(cd.pendingHarvestBonus + W.ENCOURAGE_FARM_BONUS));
