@@ -75,7 +75,8 @@
 
     if (dash.ongoingCommands && dash.ongoingCommands.length > 0) {
       var ong = el('div', 'dash-sub', '執行中命令與軍務：' + dash.ongoingCommands.map(function (c) {
-        return '【' + c.kind + '】' + c.label + (c.remainingMonths > 0 ? '（餘 ' + c.remainingMonths + ' 月）' : '');
+        var rTxt = c.remainingCapped && c.remainingText ? ('（餘 ' + c.remainingText + '）') : (c.remainingMonths > 0 ? ('（餘 ' + c.remainingMonths + ' 月）') : '');
+        return '【' + c.kind + '】' + c.label + rTxt;
       }).join('；'));
       ong.style.marginTop = '8px';
       panel.appendChild(ong);

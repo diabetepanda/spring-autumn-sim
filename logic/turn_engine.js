@@ -244,6 +244,7 @@
       warStep = {
         enemyEnteredPlayer: armStep.enemyEnteredPlayer,
         playerBattleReports: pBattleReps,
+        playerSiegeAlerts: armStep.playerSiegeAlerts || [],
         pendingPlayerCalls: dipStep.pendingPlayerCalls,
         expiredPlayerTruces: dipStep.expiredPlayerTruces,
         completedCmds: completedCmds,

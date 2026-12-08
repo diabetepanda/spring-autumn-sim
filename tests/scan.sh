@@ -210,6 +210,7 @@ S3_TARGETS=(
   "$LOGIC_DIR/war_combat.js"
   "$LOGIC_DIR/war_conquest.js"
   "$LOGIC_DIR/war_battle_step.js"
+  "$LOGIC_DIR/war_army_recall.js"
   "$LOGIC_DIR/war_armies.js"
   "$LOGIC_DIR/war_reports.js"
   "$LOGIC_DIR/diplomacy.js"

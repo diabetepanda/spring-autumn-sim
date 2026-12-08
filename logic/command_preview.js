@@ -172,7 +172,7 @@
       return { ok: true, code: 'OK', message: ev.preview, changes: changes, risks: risks, effectMonths: effM };
     }
 
-    if (['DISPATCH_ARMY', 'RECALL_ARMY', 'GARRISON_ARMY'].indexOf(cmd.type) !== -1) {
+    if (['DISPATCH_ARMY', 'RECALL_ARMY', 'FORCE_RETURN_ARMY', 'GARRISON_ARMY'].indexOf(cmd.type) !== -1) {
       ev = Game.War._armies.evalMilitary(world, state, cid, cmd, B, T, W);
       if (!ev.ok) { return { ok: false, code: ev.code, message: ev.message, changes: [], risks: [], effectMonths: 0 }; }
       if (cmd.type === 'DISPATCH_ARMY') {
@@ -184,8 +184,12 @@
         risks.push('出征在外每月消耗額外糧草，超出補給線 ' + W.SUPPLY_RANGE_MONTHS + ' 月將斷糧減員；領兵將領兵權上升。');
         effM = Math.max(1, Math.round(ev.estimatedMonths || 1));
       } else if (cmd.type === 'RECALL_ARMY') {
-        changes.push({ label: '軍隊動向', before: '在外作戰', after: '奉命回師', direction: 'down' });
-        effM = 1;
+        changes.push({ label: '軍隊動向', before: '在外作戰', after: ev.estimatedMonths === 0 ? '就地歸建' : '奉命回師', direction: 'down' });
+        effM = typeof ev.estimatedMonths === 'number' ? ev.estimatedMonths : 1;
+      } else if (cmd.type === 'FORCE_RETURN_ARMY') {
+        changes.push({ label: '軍隊動向', before: '歸途受阻', after: '突圍歸國併入守軍', direction: 'down' });
+        risks.push('強行突圍將折損約 ' + Math.round(W.FALLBACK_RETURN_LOSS_RATE * 100) + '% 兵力，殘部立即歸入本土守軍。');
+        effM = 0;
       } else {
         changes.push({ label: '軍隊狀態', before: '行軍／待機', after: '就地駐守', direction: 'flat' });
       }

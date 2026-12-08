@@ -22,6 +22,7 @@
     var applyBattleCasualties = helpers.applyBattleCasualties;
     var releaseGeneral = helpers.releaseGeneral;
     var playerBattleEvents = [];
+    var playerSiegeAlerts = [];
     var i;
 
     // 3. 同節點敵對野戰遭遇
@@ -73,10 +74,7 @@
             releaseGeneral(state, loser, 'routed', W);
             loser.troops = 0;
           } else {
-            loser.status = 'returning';
-            var lCap = u.capitalOf(state, loser.ownerCountryId);
-            var bOpt = lCap ? r.routeOptions(world, loser.nodeId, lCap, ctx.settledMonth, ctx.B, ctx.T, W)[0] : null;
-            loser.route = bOpt ? bOpt.path.slice(1) : [];
+            Game.War._armyRecall.setArmyReturning(world, state, loser, ctx.settledMonth, ctx.B, ctx.T, W);
           }
           var invP = a1.ownerCountryId === ctx.playerCountryId || a2.ownerCountryId === ctx.playerCountryId;
           var decisive = invP || (a1.troops + l1 + a2.troops + l2 >= W.BATTLE_EVENT_MIN_ENGAGED && loserRate >= W.BATTLE_EVENT_MIN_LOSS);
@@ -145,9 +143,33 @@
       cur.progress = u.r2(cur.progress + sr.progressDelta);
       var remGar = u.garrisonAt(world, state, b.nodeId, W);
       var atkStill = b.armies.some(function (a) { return a.troops >= W.ARMY_ROUT_MIN_TROOPS; });
-      if (atkStill && (cur.progress >= 100 || remGar < W.ARMY_ROUT_MIN_TROOPS)) {
+      var captured = atkStill && (cur.progress >= 100 || remGar < W.ARMY_ROUT_MIN_TROOPS);
+      if (captured) {
         Game.War._conquest.captureNode(ctx, b.nodeId, b.attacker, W);
-        b.armies.forEach(function (a) { if (a.troops >= W.ARMY_ROUT_MIN_TROOPS) { a.status = 'garrison'; a.route = []; } });
+        b.armies.forEach(function (a) { if (a.troops >= W.ARMY_ROUT_MIN_TROOPS) { a.status = 'garrison'; a.route = []; a.siegeHalfLossAlertedNode = null; } });
+      } else if (b.attacker === ctx.playerCountryId) {
+        var ar = Game.War._armyRecall;
+        var cityNm = ar ? ar.nodeNameOf(world, b.nodeId) : b.nodeId;
+        b.armies.forEach(function (a) {
+          if (a.troops < W.ARMY_ROUT_MIN_TROOPS || a.siegeHalfLossAlertedNode === b.nodeId) { return; }
+          var initT = (typeof a.initialTroops === 'number' && a.initialTroops > 0) ? a.initialTroops : a.troops;
+          var lossRatio = initT > 0 ? (initT - a.troops) / initT : 0;
+          if (lossRatio >= W.SIEGE_HEAVY_LOSS_ALERT_RATIO) {
+            a.siegeHalfLossAlertedNode = b.nodeId;
+            playerSiegeAlerts.push({
+              armyId: a.id, nodeId: b.nodeId, generalName: a.generalName,
+              nodeName: cityNm, troops: a.troops, initialTroops: initT
+            });
+            if (ar) {
+              ar.pushMilitaryNotice(
+                state, ctx.settledYear, ctx.settledMonth, ctx.settledAbsMonth,
+                'SIEGE_HEAVY_LOSS',
+                a.generalName + '圍攻' + cityNm + '折損過半',
+                a.generalName + '部圍攻' + cityNm + '兵損已達出發兵力一半（現餘 ' + a.troops + '／出發 ' + initT + ' 人），請至軍事分頁決斷續攻或命回師。'
+              );
+            }
+          }
+        });
       }
     });
 
@@ -160,7 +182,7 @@
       var has = state.war.armies.some(function (a) { return a.nodeId === nid && a.ownerCountryId === sg.attackerCountryId && a.status === 'sieging'; });
       if (!has) { delete state.war.sieges[nid]; }
     });
-    return playerBattleEvents;
+    return { playerBattleEvents: playerBattleEvents, playerSiegeAlerts: playerSiegeAlerts };
   }
 
   Game.War._battleStep = { stepBattlesAndSieges: stepBattlesAndSieges };

@@ -129,7 +129,7 @@
         ev = Game.War._domestic.evalDomestic(ctx.world, candidate, cid, cmd, B, T, W);
         if (!ev.ok) { return { ok: false, code: ev.code, message: ev.message, nextState: null, saveInfo: null, receipt: null }; }
         msg = ev.apply();
-      } else if (['DISPATCH_ARMY', 'RECALL_ARMY', 'GARRISON_ARMY'].indexOf(cmd.type) !== -1) {
+      } else if (['DISPATCH_ARMY', 'RECALL_ARMY', 'FORCE_RETURN_ARMY', 'GARRISON_ARMY'].indexOf(cmd.type) !== -1) {
         ev = Game.War._armies.evalMilitary(ctx.world, candidate, cid, cmd, B, T, W);
         if (!ev.ok) { return { ok: false, code: ev.code, message: ev.message, nextState: null, saveInfo: null, receipt: null }; }
         msg = ev.apply();

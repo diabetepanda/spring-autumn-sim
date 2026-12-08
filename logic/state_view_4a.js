@@ -141,7 +141,16 @@
       }
     });
     u.armiesOf(state, playerCountryId).forEach(function (a) {
-      ongoing.push({ kind: '軍隊', label: a.generalName + '部（' + a.status + '）', remainingMonths: Math.max(0, a.route ? a.route.length : 0) });
+      var arInfo = Game.War._armyRecall
+        ? Game.War._armyRecall.describeArmyView(world, state, a, playerCountryId, Game.Balance.DEFAULT_CONST, Game.Turn.DEFAULT_CONST, W)
+        : null;
+      ongoing.push({
+        kind: '軍隊',
+        label: a.generalName + '部（' + (arInfo ? arInfo.statusLabel : a.status) + '）',
+        remainingMonths: arInfo ? arInfo.remainingMonths : 0,
+        remainingCapped: arInfo ? arInfo.remainingCapped : false,
+        remainingText: arInfo ? arInfo.remainingText : ''
+      });
     });
     var settledAbs = state.lastSettled ? state.lastSettled.absMonth : state.absMonth;
     var signCount = (state.court.signs || []).filter(function (s) { return s.countryId === playerCountryId && s.arriveAbsMonth <= settledAbs; }).length;
@@ -197,12 +206,7 @@
       return { id: m.id, name: m.name, title: m.title, publicImage: m.publicImage, assignedTroopPct: m.troopShare };
     }) : [];
     var armies = u.armiesOf(state, playerCountryId).map(function (a) {
-      var nd = world.map.nodes.filter(function (x) { return x.id === a.nodeId; })[0];
-      return {
-        id: a.id, generalName: a.generalName, ledgerTroops: a.troops, status: a.status,
-        nodeId: a.nodeId, nodeName: nd ? nd.name : a.nodeId,
-        canRecall: a.status !== 'returning', canGarrison: !a.edgePos && state.nodeOwners[a.nodeId] === playerCountryId
-      };
+      return Game.War._armyRecall.describeArmyView(world, state, a, playerCountryId, B, T, W);
     });
     // 可出兵目標節點（交戰國城邑＋鄰近小邦）
     var targetNodes = [];

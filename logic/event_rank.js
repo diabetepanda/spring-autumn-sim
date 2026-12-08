@@ -127,19 +127,20 @@
     for (i = notices.length - 1; i >= 0; i -= 1) {
       var n = notices[i];
       if (settledAbs - n.absMonth > 2) { continue; }
+      var isMilNotice = n.kind === 'ARMY_FALLBACK_RETURN' || n.kind === 'SIEGE_HEAVY_LOSS';
       items.push({
         id: 'HL_' + n.id,
-        rankType: n.kind === 'MEMORIAL_EXPIRED' ? 'MEMORIAL_EXPIRED' : 'MEMORIAL_DELAYED',
-        badge: n.kind === 'MEMORIAL_EXPIRED' ? '逾期' : '政務',
+        rankType: isMilNotice ? 'BATTLE_REPORT' : (n.kind === 'MEMORIAL_EXPIRED' ? 'MEMORIAL_EXPIRED' : 'MEMORIAL_DELAYED'),
+        badge: isMilNotice ? '軍報' : (n.kind === 'MEMORIAL_EXPIRED' ? '逾期' : '政務'),
         scope: 'player',
-        levelLabel: '顯著',
-        needsDecision: false,
+        levelLabel: n.kind === 'SIEGE_HEAVY_LOSS' ? '重大' : '顯著',
+        needsDecision: n.kind === 'SIEGE_HEAVY_LOSS',
         headline: truncateHeadline(n.title, c.HEADLINE_MAX_CHARS),
         detail: n.detail,
-        source: '朝廷',
+        source: isMilNotice ? '前線軍報' : '朝廷',
         asOf: { year: n.year, month: n.month },
         absMonth: n.absMonth,
-        actionTab: 'court',
+        actionTab: isMilNotice ? 'military' : 'court',
         actionTargetId: null
       });
     }

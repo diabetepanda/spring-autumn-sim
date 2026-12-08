@@ -112,6 +112,25 @@
         var nextN = (ar.edgePos && nodeById[ar.edgePos.toNodeId]) || (ar.route && ar.route.length > 0 && nodeById[ar.route[0]]) || null;
         if (!curN) { continue; }
         var ownPub = world.public.countries[ar.ownerCountryId] || dynMap[ar.ownerCountryId];
+        var badgeText = '';
+        if (isMine && Game.War && Game.War._armyRecall && Game.War.DEFAULT_CONST) {
+          var W = Game.War.DEFAULT_CONST;
+          var B = Game.Balance.DEFAULT_CONST;
+          var T = Game.Turn.DEFAULT_CONST;
+          var cntStr = String(Math.round(ar.troops || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+          var routeLost = ar.status === 'returning' && !ar.edgePos &&
+            (!ar.route || ar.route.length === 0) && state.nodeOwners[ar.nodeId] !== ar.ownerCountryId;
+          if (routeLost || Game.War._armyRecall.isArmyReturnBlocked(world, state, ar, B, T, W)) {
+            badgeText = cntStr + '・歸途受阻';
+          } else if (ar.status === 'marching' || ar.status === 'returning') {
+            var rem = Game.War._armyRecall.estimateArmyRemainingMonths(world, state, ar, B, T, W);
+            badgeText = rem.months > 0
+              ? (cntStr + '・餘' + (rem.capped ? (rem.months + '月以上') : (rem.months + '月')))
+              : cntStr;
+          } else {
+            badgeText = cntStr;
+          }
+        }
         knownArmies.push({
           armyId: ar.id,
           ownerId: ar.ownerCountryId,
@@ -120,6 +139,7 @@
           isMine: isMine,
           generalName: ar.generalName,
           status: ar.status,
+          mapBadgeText: badgeText,
           x: curN.x, y: curN.y,
           toX: nextN ? nextN.x : null, toY: nextN ? nextN.y : null
         });

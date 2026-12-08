@@ -153,6 +153,14 @@
       var mx = a.x;
       var my = a.y - 9;
       out.push('<polygon points="' + (mx - 5).toFixed(1) + ',' + (my + 4).toFixed(1) + ' ' + mx.toFixed(1) + ',' + (my - 5).toFixed(1) + ' ' + (mx + 5).toFixed(1) + ',' + (my + 4).toFixed(1) + '" fill="' + escXml(a.color) + '" stroke="#1e160f" stroke-width="1.1"/>');
+      if (a.isMine && a.mapBadgeText) {
+        var txt = String(a.mapBadgeText);
+        var bw = Math.max(30, txt.length * 7.2 + 8);
+        var bx = mx + 7;
+        var by = my - 8;
+        out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="13" rx="2.5" fill="#fffdf6" fill-opacity="0.92" stroke="' + escXml(a.color) + '" stroke-width="0.9"/>');
+        out.push('<text x="' + (bx + 4).toFixed(1) + '" y="' + (by + 9.8).toFixed(1) + '" font-size="9" font-weight="bold" fill="#231910">' + escXml(txt) + '</text>');
+      }
     }
     out.push('</g>');
     return out.join('');

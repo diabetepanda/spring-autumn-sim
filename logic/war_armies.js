@@ -11,6 +11,7 @@
   function R() { return Game.War._routes; }
   function C() { return Game.War._combat; }
   function Ec() { return Game.War._economy; }
+  function AR() { return Game.War._armyRecall; }
 
   function adjustTroopShareBounded(courtC, minister, delta) {
     if (!courtC || !minister || !delta) { return 0; }
@@ -111,10 +112,10 @@
           m.rebelPressure = Game.Court._rebel.computeRebelPressure(m, Game.Court.DEFAULT_CONST);
           state.war.armies.push({
             id: aid, ownerCountryId: cid, generalMinisterId: m.id, generalName: m.name,
-            troops: troops, morale: cd.morale, supplyMonths: W.ARMY_INIT_SUPPLY_MONTHS,
+            troops: troops, initialTroops: troops, morale: cd.morale, supplyMonths: W.ARMY_INIT_SUPPLY_MONTHS,
             status: 'marching', nodeId: origin, edgePos: null, route: route.slice(1),
             destinationNodeId: dst, originNodeId: origin, departAbsMonth: state.absMonth,
-            monthsOutOfSupply: 0, fieldShareGain: actualGain
+            monthsOutOfSupply: 0, returnBlockedMonths: 0, siegeHalfLossAlertedNode: null, fieldShareGain: actualGain
           });
           // 裁定 4：出兵小邦若其有真心宗主，觸發宗主立即重決
           if (u.isMinor(world, dstOwner)) {
@@ -131,19 +132,49 @@
     if (cmd.type === 'RECALL_ARMY') {
       var armyR = state.war.armies.filter(function (a) { return a.id === cmd.armyId && a.ownerCountryId === cid; })[0];
       if (!armyR) { return { ok: false, code: 'NO_ARMY', message: '找不到指定軍隊。' }; }
-      if (armyR.status === 'returning') { return { ok: false, code: 'ALREADY_RETURNING', message: '該軍已在回師途中。' }; }
-      var cap = u.capitalOf(state, cid);
-      var backOpts = cap ? R().routeOptions(world, armyR.nodeId, cap, state.month, B, T, W) : [];
-      var backPath = backOpts[0] ? backOpts[0].path.slice(1) : [];
+      var foundR = AR().findReturnTarget(world, state, cid, armyR.nodeId, state.month, B, T, W);
+      if (!foundR.ok) {
+        return { ok: false, code: 'NO_RETURN_ROUTE', message: foundR.reason };
+      }
+      if (foundR.alreadyHome) {
+        return {
+          ok: true, code: 'OK', estimatedMonths: 0,
+          preview: '命 ' + armyR.generalName + ' 率部就地歸建（已在己城，即刻歸入本土守軍）',
+          apply: function () {
+            state.war.armies = state.war.armies.filter(function (x) { return x.id !== armyR.id; });
+            releaseGeneral(state, armyR, 'return', W);
+            return '已令' + armyR.generalName + '部就地歸建。';
+          }
+        };
+      }
+      var dstNameR = AR().nodeNameOf(world, foundR.targetNodeId);
+      var remR = AR().estimateArmyRemainingMonths(world, state, { nodeId: armyR.nodeId, edgePos: null, route: foundR.path }, B, T, W);
       return {
-        ok: true, code: 'OK',
-        preview: '命 ' + armyR.generalName + ' 率部回師歸建（約 ' + (backOpts[0] ? backOpts[0].estimatedMonths : 1) + ' 月）',
+        ok: true, code: 'OK', estimatedMonths: remR.months,
+        preview: '命 ' + armyR.generalName + ' 率部回師' + dstNameR + '（預計 ' + remR.text + '）',
         apply: function () {
-          armyR.status = 'returning';
-          armyR.destinationNodeId = cap;
-          armyR.route = backPath;
-          armyR.edgePos = null;
-          return '已傳令' + armyR.generalName + '回師。';
+          AR().setArmyReturning(world, state, armyR, state.month, B, T, W);
+          return '已傳令' + armyR.generalName + '回師' + dstNameR + '。';
+        }
+      };
+    }
+
+    if (cmd.type === 'FORCE_RETURN_ARMY') {
+      var armyF = state.war.armies.filter(function (a) { return a.id === cmd.armyId && a.ownerCountryId === cid; })[0];
+      if (!armyF) { return { ok: false, code: 'NO_ARMY', message: '找不到指定軍隊。' }; }
+      if (!AR().isArmyReturnBlocked(world, state, armyF, B, T, W)) {
+        return { ok: false, code: 'NOT_BLOCKED', message: '該軍並非處於歸途受阻狀態，請改用正常回師。' };
+      }
+      var fLoss = Math.min(armyF.troops, Math.round(armyF.troops * W.FALLBACK_RETURN_LOSS_RATE));
+      var fNearId = AR().nearestOwnNodeId(world, state, cid, armyF.nodeId, B);
+      var fNearName = fNearId ? AR().nodeNameOf(world, fNearId) : '本土';
+      return {
+        ok: true, code: 'OK', estimatedMonths: 0,
+        preview: '命 ' + armyF.generalName + ' 強行突圍歸國併入' + fNearName + '守軍（預計折損約 ' + fLoss + ' 人）',
+        apply: function () {
+          state.war.armies = state.war.armies.filter(function (x) { return x.id !== armyF.id; });
+          var fRes = AR().executeFallbackReturn(world, state, armyF, cid, state.year, state.month, state.absMonth, B, W, releaseGeneral, true);
+          return armyF.generalName + '部已突圍歸國，折損 ' + fRes.loss + ' 人，餘 ' + fRes.survivors + ' 人併入' + fRes.targetNodeName + '守軍。';
         }
       };
     }
@@ -190,13 +221,10 @@
   function stepArmiesMonth(ctx, W) {
     var u = U();
     var r = R();
-    var c = C();
+    var ar = AR();
     var state = ctx.state;
     var world = ctx.world;
-    var flags = state.monthFlags;
-    var mMult = r.monthMult(ctx.settledMonth, ctx.B, ctx.T, W);
     var enemyEnteredPlayer = [];
-    var playerBattleEvents = [];
     var i;
 
     // 1. 補給扣糧、超距斷補給減員、回師到達歸建
@@ -228,37 +256,42 @@
         releaseGeneral(state, a, 'routed', W);
         continue;
       }
-      // 2. 行軍推進（marching / returning）
-      if ((a.status === 'marching' || a.status === 'returning') && (a.edgePos || a.route.length > 0)) {
-        var budget = 1 / mMult;
-        var steps = 0;
-        while (budget > 1e-6 && steps < W.MAX_EDGE_STEPS_PER_MONTH) {
-          if (!a.edgePos) {
-            if (a.route.length === 0) { break; }
-            var nextId = a.route[0];
-            var eb = r.edgeBetween(world, a.nodeId, nextId, ctx.B);
-            if (!eb) { a.route = []; break; }
-            a.edgePos = { edgeId: eb.edge.id, fromNodeId: a.nodeId, toNodeId: nextId, terrain: eb.edge.terrain, progress: 0, base: eb.base };
+      // 2. 回師歸建與自動重尋／連續受阻輾轉歸國（移出 edgePos||route.length>0 外層）
+      if (a.status === 'returning') {
+        if (!a.edgePos && state.nodeOwners[a.nodeId] === a.ownerCountryId && (!a.route || a.route.length === 0)) {
+          releaseGeneral(state, a, 'return', W);
+          continue;
+        }
+        var needReroute = !a.edgePos && (
+          !a.route || a.route.length === 0 ||
+          (a.destinationNodeId && state.nodeOwners[a.destinationNodeId] !== a.ownerCountryId)
+        );
+        if (needReroute) {
+          var foundBack = ar.setArmyReturning(world, state, a, ctx.settledMonth, ctx.B, ctx.T, W);
+          if (foundBack.ok && foundBack.alreadyHome) {
+            releaseGeneral(state, a, 'return', W);
+            continue;
           }
-          var need = a.edgePos.base * (1 - a.edgePos.progress);
-          if (budget >= need - 1e-6) {
-            budget -= need;
-            a.nodeId = a.edgePos.toNodeId;
-            a.lastTerrain = a.edgePos.terrain;
-            a.edgePos = null;
-            if (a.route.length > 0 && a.route[0] === a.nodeId) { a.route.shift(); }
-            steps += 1;
-            if (state.nodeOwners[a.nodeId] === ctx.playerCountryId && isHostileTo(world, state, a.ownerCountryId, ctx.playerCountryId)) {
-              enemyEnteredPlayer.push({ armyId: a.id, enemyId: a.ownerCountryId, nodeId: a.nodeId });
+          if (!foundBack.ok) {
+            a.returnBlockedMonths = (a.returnBlockedMonths || 0) + 1;
+            if (a.returnBlockedMonths >= W.RETURN_BLOCKED_FALLBACK_MONTHS) {
+              ar.executeFallbackReturn(world, state, a, ctx.playerCountryId, ctx.settledYear, ctx.settledMonth, ctx.settledAbsMonth, ctx.B, W, releaseGeneral, false);
+              continue;
             }
-            // 抵達敵方節點即停下準備交戰／攻城
-            if (isHostileTo(world, state, a.ownerCountryId, state.nodeOwners[a.nodeId])) { break; }
-          } else {
-            a.edgePos.progress = u.r2(a.edgePos.progress + budget / a.edgePos.base);
-            budget = 0;
           }
         }
-        // 回師抵達本土即歸建
+      }
+      // 3. 行軍推進（marching / returning，與估算真剩餘月數共用同一套步進）
+      if ((a.status === 'marching' || a.status === 'returning') && (a.edgePos || a.route.length > 0)) {
+        ar.advanceArmyOneMonthStep(world, a, ctx.settledMonth, ctx.B, ctx.T, W, function (arrivedNodeId) {
+          if (state.nodeOwners[arrivedNodeId] === ctx.playerCountryId && isHostileTo(world, state, a.ownerCountryId, ctx.playerCountryId)) {
+            enemyEnteredPlayer.push({ armyId: a.id, enemyId: a.ownerCountryId, nodeId: arrivedNodeId });
+          }
+          if (isHostileTo(world, state, a.ownerCountryId, state.nodeOwners[arrivedNodeId])) {
+            return 'stop';
+          }
+          return null;
+        });
         if (a.status === 'returning' && !a.edgePos && state.nodeOwners[a.nodeId] === a.ownerCountryId && a.route.length === 0) {
           releaseGeneral(state, a, 'return', W);
           continue;
@@ -268,14 +301,18 @@
     }
     state.war.armies = aliveArmies;
 
-    // 3~4. 同節點敵對野戰遭遇與跨月攻城結算（拆出至 war_battle_step.js）
-    playerBattleEvents = Game.War._battleStep.stepBattlesAndSieges(ctx, W, {
+    // 4~5. 同節點敵對野戰遭遇與跨月攻城結算（拆出至 war_battle_step.js）
+    var battleRes = Game.War._battleStep.stepBattlesAndSieges(ctx, W, {
       isHostileTo: isHostileTo,
       applyBattleCasualties: applyBattleCasualties,
       releaseGeneral: releaseGeneral
     });
 
-    return { enemyEnteredPlayer: enemyEnteredPlayer, playerBattleEvents: playerBattleEvents };
+    return {
+      enemyEnteredPlayer: enemyEnteredPlayer,
+      playerBattleEvents: battleRes.playerBattleEvents || [],
+      playerSiegeAlerts: battleRes.playerSiegeAlerts || []
+    };
   }
 
   Game.War._armies = {

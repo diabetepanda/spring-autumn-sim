@@ -60,7 +60,8 @@
 | `logic/war_domestic.js` | 4A 內政 6 類命令可行性預估、執行與月度經濟／築城結算 |
 | `logic/war_combat.js` | D-032 野戰戰力／戰損、將領陣亡／被俘與跨月攻城純函式公式 |
 | `logic/war_conquest.js` | 城邑易手、城池經濟轉移、國都陷落遷都最大連通區塊與滅國清理 |
-| `logic/war_battle_step.js` | 從 `war_armies.js` 拆出之同節點敵對野戰與跨月攻城月結算 |
+| `logic/war_battle_step.js` | 從 `war_armies.js` 拆出之同節點敵對野戰與跨月攻城月結算（含玩家攻城折損過半停下奏報） |
+| `logic/war_army_recall.js` | 4B-1.5 A 回合（D-050／D-051）：共用單月行軍推進、回師尋路、輾轉歸國、讀檔自動修復與在外軍隊白話視圖 |
 | `logic/war_armies.js` | 軍隊出兵／回師／駐守、逐月行軍、補給減員與 D-033 領兵兵權（`prestigeShare <= 20`） |
 | `logic/war_reports.js` | D-033 領兵大臣戰報扭曲與驗證、D-034 民心／士氣奏報失真與群臣建議方針 |
 | `logic/diplomacy.js` | 4A 基礎外交（宣戰與背盟失信、求和與和約、結盟、盟友求援、承認叛變新國） |
@@ -184,8 +185,10 @@
 | `logic/court_situation.js` | D-047／D-049 朝堂局勢摘要（同宗分群）、彈劾證據與處置白話（不改朝堂機制） |
 | `tests/test_phase4appp.js` | 4A+++ 測試 50～53（真相隔離、無副作用可重現、建議兵力最小檔位、承認新國數值一致） |
 | `tests/test_phase4appp_sim.js` | 4A+++ 測試 54（新鮮情報勝算校準與貼近真人 50×120 上朝模擬，僅回報） |
-| `tests/test_phase4b1_clarity.js` | 4B-1 測試 55～60（守軍感知隔離、上限拆解、效果估算、證據強弱、資訊列） |
-| `tests/tests_runner_4b1.js` | 測試 55～60 串接（不改既有測試判定） |
+| `tests/test_phase4b1_clarity.js` | 4B-1 測試 55～61（守軍感知隔離、上限拆解、效果估算、證據強弱、資訊列、朝堂同宗摘要） |
+| `tests/tests_runner_4b1.js` | 測試 55～61 串接（不改既有測試判定） |
+| `tests/test_phase4b15_round_a.js` | 4B-1.5 A 回合測試 62～65（回師卡死回歸、輾轉歸國與讀檔修復、在外軍隊真月數與地圖標籤、攻城半損停下） |
+| `tests/tests_runner_4b15.js` | 測試 62～65 串接（不改既有測試判定） |
 | `tests/node_run.js` | Node 無頭執行既有測試頁的輔助（需本機 jsdom；不改測試判定） |
 | `tests/tests_runner_phase4a.js` | 測試 29～44 串接與報表渲染器 |
 | `tests/headless_boot.js` | JavaScriptCore 無頭邏輯層載入器（終端機驗證輔助） |

@@ -123,10 +123,7 @@
           // 雙方於對方境內之軍隊改為回師
           state.war.armies.forEach(function (a) {
             if ((a.ownerCountryId === cid && state.nodeOwners[a.nodeId] === tid) || (a.ownerCountryId === tid && state.nodeOwners[a.nodeId] === cid)) {
-              a.status = 'returning';
-              var cap = u.capitalOf(state, a.ownerCountryId);
-              var rOpt = cap ? Game.War._routes.routeOptions(world, a.nodeId, cap, ctx.settledMonth, B, T, W)[0] : null;
-              a.route = rOpt ? rOpt.path.slice(1) : [];
+              Game.War._armyRecall.setArmyReturning(world, state, a, ctx.settledMonth, B, T, W);
             }
           });
           var invP = cid === ctx.playerCountryId || tid === ctx.playerCountryId;

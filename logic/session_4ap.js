@@ -19,6 +19,11 @@
     if (Game.Exp4app && Game.Exp4app._assaultIntel && world && playerCountryId) {
       Game.Exp4app._assaultIntel.ensureNodeIntel(world, state, playerCountryId);
     }
+    if (Game.War && Game.War._armyRecall && world && playerCountryId) {
+      Game.War._armyRecall.repairStuckArmiesOnLoad(
+        world, state, playerCountryId, Game.Balance.DEFAULT_CONST, Game.Turn.DEFAULT_CONST, Game.War.DEFAULT_CONST
+      );
+    }
   }
 
   function validate4apState(state, world, errors) {

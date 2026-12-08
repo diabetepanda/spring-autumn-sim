@@ -71,6 +71,17 @@
     MIN_HOME_GARRISON_RATIO: 0.25,
     MAX_ROUTE_CANDIDATES: 3,
     ROUTE_PENALTY_FACTOR: 1.6,
+    RETURN_BLOCKED_FALLBACK_MONTHS: 3,
+    FALLBACK_RETURN_LOSS_RATE: 0.15,
+    SIEGE_HEAVY_LOSS_ALERT_RATIO: 0.5,
+    ARMY_REMAINING_MONTHS_CAP: 24,
+    ARMY_STATUS_LABELS: {
+      marching: '行軍中',
+      sieging: '攻城中',
+      returning: '回師中',
+      garrison: '駐守中',
+      blocked: '歸途受阻'
+    },
 
     // 4. 戰力、野戰與攻城
     GEN_COEF_BASE: 0.70,

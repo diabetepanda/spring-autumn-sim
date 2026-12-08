@@ -143,6 +143,13 @@
       (warStep.completedCmds || []).forEach(function (cc) {
         reasons.push({ code: SC.CMD_EFFECT_OR_FAIL, label: '政令進展：' + cc.reason, eventId: cc.nodeId || null });
       });
+      (warStep.playerSiegeAlerts || []).forEach(function (sa) {
+        reasons.push({
+          code: SC.PLAYER_SIEGE_HEAVY_LOSS,
+          label: '攻城折損過半：' + sa.generalName + '部圍攻' + sa.nodeName + '餘 ' + sa.troops + '／出發 ' + sa.initialTroops + ' 人，請決斷撤留。',
+          eventId: sa.armyId
+        });
+      });
     }
 
     // 4A+：本月有新奏章上呈時停下快轉（D-037、裁定 6）

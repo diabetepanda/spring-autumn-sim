@@ -157,6 +157,14 @@
           if (state.dynamicCountries && state.dynamicCountries[oldOwner]) {
             state.dynamicCountries[oldOwner].capitalNodeId = relocatedCapitalId;
           }
+          // 國都陷落遷都後，令原以舊國都為回師目的地之己方軍隊改道新國都或最近己城
+          if (Game.War._armyRecall && state.war && Array.isArray(state.war.armies)) {
+            state.war.armies.forEach(function (ar) {
+              if (ar.ownerCountryId === oldOwner && ar.status === 'returning' && ar.destinationNodeId === nodeId) {
+                Game.War._armyRecall.setArmyReturning(world, state, ar, ctx.settledMonth, ctx.B, ctx.T, W);
+              }
+            });
+          }
         }
       }
     }

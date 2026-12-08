@@ -98,14 +98,46 @@
     if (ops.armies.length === 0) { col.appendChild(el('p', 'dash-sub', '目前無出征在外之軍隊。')); }
     ops.armies.forEach(function (a) {
       var row = el('div', 'intel-item');
-      row.appendChild(el('div', 'intel-summary', a.generalName + '部｜兵力 ' + a.ledgerTroops + '｜位置：' + a.nodeName + '（' + a.status + '）'));
-      var b1 = el('button', 'btn btn-secondary', '命回師');
-      b1.type = 'button'; b1.disabled = !a.canRecall;
-      b1.addEventListener('click', function () { onSelectCmd({ type: 'RECALL_ARMY', armyId: a.id }, '命 ' + a.generalName + ' 回師'); });
+      var stLabel = a.statusLabel || a.status;
+      row.appendChild(el('div', 'intel-summary', a.generalName + '部｜' + stLabel + '｜位置：' + a.nodeName));
+      var remPart = (a.remainingMonths > 0 && a.remainingText)
+        ? ('（預計餘 ' + a.remainingText + '）') : '';
+      var dstPart = a.destinationName ? ('目的地：' + a.destinationName + remPart + '｜') : '';
+      var initPart = typeof a.initialTroops === 'number' ? ('／出發 ' + a.initialTroops) : '';
+      row.appendChild(el('div', 'dash-sub', dstPart + '兵力：現 ' + a.ledgerTroops + initPart));
+      if (a.supplyText) {
+        row.appendChild(el('div', 'dash-sub', '補給：' + a.supplyText));
+      }
+      if (a.siegeStatusText) {
+        row.appendChild(el('div', 'dash-sub', '攻城：' + a.siegeStatusText));
+      }
+      if (a.blockedText) {
+        row.appendChild(el('div', 'risk-note', a.blockedText));
+      }
+      var btnBar = el('div');
+      btnBar.style.marginTop = '4px';
+      if (a.canRecall) {
+        var b1 = el('button', 'btn btn-secondary', '命回師');
+        b1.type = 'button';
+        b1.addEventListener('click', function () { onSelectCmd({ type: 'RECALL_ARMY', armyId: a.id }, '命 ' + a.generalName + ' 回師'); });
+        btnBar.appendChild(b1);
+      } else if (a.canReroute) {
+        var bRe = el('button', 'btn btn-secondary', a.isReturnBlocked ? '重新尋路' : '重尋歸途');
+        bRe.type = 'button';
+        bRe.addEventListener('click', function () { onSelectCmd({ type: 'RECALL_ARMY', armyId: a.id }, '命 ' + a.generalName + ' 重尋歸途'); });
+        btnBar.appendChild(bRe);
+      }
+      if (a.canForceReturn) {
+        var bForce = el('button', 'btn btn-secondary', '突圍歸國');
+        bForce.type = 'button';
+        bForce.addEventListener('click', function () { onSelectCmd({ type: 'FORCE_RETURN_ARMY', armyId: a.id }, '命 ' + a.generalName + ' 突圍歸國'); });
+        btnBar.appendChild(bForce);
+      }
       var b2 = el('button', 'btn btn-secondary', '就地駐守');
       b2.type = 'button'; b2.disabled = !a.canGarrison;
       b2.addEventListener('click', function () { onSelectCmd({ type: 'GARRISON_ARMY', armyId: a.id }, '命 ' + a.generalName + ' 駐守'); });
-      row.appendChild(b1); row.appendChild(b2);
+      btnBar.appendChild(b2);
+      row.appendChild(btnBar);
       col.appendChild(row);
     });
   }
