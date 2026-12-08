@@ -45,6 +45,12 @@
       }
       strip.appendChild(mPill);
       strip.appendChild(el('span', 'exp-metric-pill', '戰' + dash.activeWars.length + ' 盟' + dash.activeAllies.length));
+      var dashBtn = el('button', 'exp-metric-pill exp-metric-link', '國情總覽');
+      dashBtn.type = 'button';
+      dashBtn.addEventListener('click', function () {
+        if (callbacks.onOpenTab) { callbacks.onOpenTab('city'); }
+      });
+      strip.appendChild(dashBtn);
     }
 
     var activeMemCount = (memView && memView.active) ? memView.active.length : 0;

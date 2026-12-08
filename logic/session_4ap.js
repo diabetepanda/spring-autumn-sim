@@ -24,6 +24,9 @@
         world, state, playerCountryId, Game.Balance.DEFAULT_CONST, Game.Turn.DEFAULT_CONST, Game.War.DEFAULT_CONST
       );
     }
+    if (Game.War && Game.War._scoutWarning) {
+      Game.War._scoutWarning.ensureScoutState(state);
+    }
   }
 
   function validate4apState(state, world, errors) {

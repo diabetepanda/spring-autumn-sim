@@ -173,7 +173,7 @@
       ['domestic', '內政'],
       ['military', '軍事'],
       ['diplomacy', '外交'],
-      ['city', '城池'],
+      ['city', '國情・城池'],
       ['relations', '關係']
     ].forEach(function (pair) {
       var tb = el('button', 'exp-tab-btn' + (_rightTab === pair[0] ? ' active' : ''), pair[1]);
@@ -192,6 +192,7 @@
       Game.UI.renderStateOpsTab(tabContent, _rightTab, rerender);
     } else if (_rightTab === 'city') {
       if (Game.UI.CityPanel) {
+        Game.UI.CityPanel.renderDashboardPanel(tabContent, dash);
         Game.UI.CityPanel.renderCityListPanel(tabContent, cities);
         Game.UI.CityPanel.renderMonthlySummaryPanel(tabContent, dash);
       }

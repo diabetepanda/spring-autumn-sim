@@ -37,14 +37,21 @@
     wrap.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
       '<polyline fill="none" stroke="' + stroke + '" stroke-width="1.8" points="' + pts + '"/></svg>';
     box.appendChild(wrap);
-    box.appendChild(el('div', 'dash-sub', '起 ' + values[0] + ' → 現 ' + values[values.length - 1]));
+    var firstV = values[0];
+    var lastV = values[values.length - 1];
+    var diff = Math.round(lastV - firstV);
+    var trendSpan = el('span', diff > 0 ? 'delta-up' : (diff < 0 ? 'delta-down' : ''),
+      diff > 0 ? ('（↑ +' + diff + '）') : (diff < 0 ? ('（↓ ' + diff + '）') : '（持平）'));
+    var sub = el('div', 'dash-sub', '起 ' + firstV + ' → 現 ' + lastV + ' ');
+    sub.appendChild(trendSpan);
+    box.appendChild(sub);
     return box;
   }
 
   function renderDashboardPanel(parent, dash) {
     if (!dash) { return; }
-    var panel = el('div', 'panel');
-    panel.appendChild(el('h3', 'section-heading', '國情總覽（帳面數照實；民心與士氣為大臣奏報）'));
+    var panel = el('div', 'panel exp-dash-panel');
+    panel.appendChild(el('h3', 'section-heading', '國情總覽（帳面數照實；標 * 為大臣奏報感知值）'));
 
     var grid = el('div', 'dash-grid');
     function addCard(label, val, sub) {
@@ -57,14 +64,16 @@
 
     addCard('府庫（帳面）', String(dash.ledgerTreasury), '月稅合計 +' + dash.monthlyTaxTotal);
     addCard('存糧（帳面）', String(dash.ledgerFood), dash.foodStatusText);
-    addCard('總兵冊（留守／出征）', String(dash.ledgerTroops), '留守 ' + dash.ledgerHomeTroops + ' ／ 出征 ' + dash.ledgerFieldTroops);
+    var troopCapSub = (dash.troopCapExplain && dash.troopCapExplain.cap)
+      ? ('｜上限 ' + dash.troopCapExplain.cap) : '';
+    addCard('總兵冊（留守／出征）', String(dash.ledgerTroops), '留守 ' + dash.ledgerHomeTroops + ' ／ 出征 ' + dash.ledgerFieldTroops + troopCapSub);
     addCard('城池數／戶口', dash.cityCount + ' 座', '戶口 ' + dash.ledgerPop);
 
     var oRep = dash.orderReport;
-    addCard('民心（奏報）', oRep ? String(oRep.reportedValue) : '不詳',
+    addCard('民心*（奏報）', oRep ? (String(oRep.reportedValue) + '*') : '不詳',
       oRep ? ('據 ' + oRep.reporterName + ' 奏報｜' + oRep.credibility) : '');
     var mRep = dash.moraleReport;
-    addCard('士氣（奏報）', mRep ? String(mRep.reportedValue) : '不詳',
+    addCard('士氣*（奏報）', mRep ? (String(mRep.reportedValue) + '*') : '不詳',
       mRep ? ('據 ' + mRep.reporterName + ' 奏報｜' + mRep.credibility) : '');
 
     addCard('外交威望', dash.prestigeGrade, '隱患徵兆：' + dash.arrivedSignCount + ' 項');
@@ -82,13 +91,12 @@
       panel.appendChild(ong);
     }
 
-    if (dash.history && dash.history.length >= 2) {
-      var sp = el('div', 'sparkline-wrap');
-      sp.appendChild(makeSparklineSvg(dash.history.map(function (h) { return h.ledgerTre; }), '#7b5324', '府庫'));
-      sp.appendChild(makeSparklineSvg(dash.history.map(function (h) { return h.ledgerTroops; }), '#8c2d19', '兵冊'));
-      sp.appendChild(makeSparklineSvg(dash.history.map(function (h) { return h.food; }), '#2c6b45', '存糧'));
-      panel.appendChild(sp);
-    }
+    var hist = Array.isArray(dash.history) ? dash.history : [];
+    var sp = el('div', 'sparkline-wrap');
+    sp.appendChild(makeSparklineSvg(hist.map(function (h) { return h.ledgerTre; }), '#7b5324', '府庫'));
+    sp.appendChild(makeSparklineSvg(hist.map(function (h) { return h.ledgerTroops; }), '#8c2d19', '兵冊'));
+    sp.appendChild(makeSparklineSvg(hist.map(function (h) { return h.food; }), '#2c6b45', '存糧'));
+    panel.appendChild(sp);
     parent.appendChild(panel);
   }
 

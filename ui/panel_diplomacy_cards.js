@@ -55,6 +55,11 @@
     if (c.recognizeRebel) {
       addBtn('承認新國', c.recognizeRebel, { type: 'RECOGNIZE_REBEL', targetCountryId: c.countryId });
     }
+    if (Array.isArray(c.callAllyOptions) && c.callAllyOptions.length > 0) {
+      c.callAllyOptions.forEach(function (opt) {
+        addBtn(opt.label, opt.preview, opt.cmd);
+      });
+    }
     card.appendChild(acts);
   }
 

@@ -139,7 +139,54 @@
     DIPLOMACY_REL_SCORE_MAX: 100,
     RECOGNIZE_REBEL_PARENT_DELTA: -40,
     RECOGNIZE_REBEL_NEW_DELTA: 20,
-    RECOGNIZE_REBEL_PARENT_ALLY_DELTA: -15
+    RECOGNIZE_REBEL_PARENT_ALLY_DELTA: -15,
+
+    // 10. 4B-1.5 B-4（D-053）出兵推薦武將白話長短處常數（純公開資訊，零真相讀取）
+    GENERAL_REASON_LOW_TROOP_PCT: 15,
+    GENERAL_REASON_PRIME_MAX_AGE: 48,
+    GENERAL_REASON_MAX_PROS: 2,
+    GENERAL_REASON_MAX_CONS: 2,
+    GENERAL_REASON_LOW_PRIOR_IMAGES: ['公室宗親', '幹練近臣', '驍勇武將'],
+    GENERAL_PRO_BY_IMAGE: {
+      深謀之士: '素有謀略之名，行軍調度較穩',
+      權重名臣: '威望素著，統率大軍較易服眾',
+      忠直之臣: '處事謹慎，治軍尚稱穩健',
+      圓滑老臣: '閱歷豐富，處變較不急躁',
+      幹練近臣: '辦事俐落，軍務傳達迅速',
+      驍勇武將: '以勇武聞名，臨陣士氣較振',
+      公室宗親: '出自公室，名分正順'
+    },
+
+    // 11. 4B-1.5 B-5a（D-054）玩家約盟共伐冷卻與純感知成功機會預估常數
+    CALL_ALLY_PLAYER_COOLDOWN_MONTHS: 6,
+    CALL_ALLY_HIGH_SCORE: 3,
+    CALL_ALLY_MID_SCORE: 0,
+    CALL_ALLY_GRADE_SCORE: {
+      信義素著: 2,
+      尚守盟信: 1,
+      頗受疑忌: -1,
+      失信於天下: -2
+    },
+    CALL_ALLY_EDGE_SCORE: {
+      hostile: 2,
+      wary: 1,
+      unknown: 0,
+      friendly: -2,
+      allied: -3
+    },
+
+    // 12. 4B-1.5 B-5b（D-055）敵軍來犯斥候預警常數（純感知、模糊數值、零真相鍵）
+    SCOUT_DETECT_MAX_HOPS: 3,
+    SCOUT_DETECT_MAX_MONTHS: 6,
+    SCOUT_NEAR_HOPS_NO_DELAY: 1,
+    SCOUT_FAR_DELAY_MONTHS: 1,
+    SCOUT_REPORT_REFRESH_MONTHS: 2,
+    SCOUT_REPORT_TTL_MONTHS: 4,
+    SCOUT_REPORT_MAX_KEEP: 8,
+    SCOUT_TROOP_NOISE_RATIO: 0.20,
+    SCOUT_TROOP_ROUND_UNIT: 500,
+    SCOUT_TROOP_SMALL_THRESHOLD: 400,
+    SCOUT_ETA_NOISE_MONTHS: 1
   };
 
   Game.Exp4app.DEFAULT_CONST = deepFreeze(DEFAULT_CONST);

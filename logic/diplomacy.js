@@ -226,11 +226,21 @@
       var enemyId = cmd.enemyCountryId;
       if (!enemyId || !u.activeWar(state, cid, enemyId)) { return { ok: false, code: 'NO_WAR', message: '未與指定敵國交戰。' }; }
       if (u.activeWar(state, tid, enemyId)) { return { ok: false, code: 'ALREADY_IN_WAR', message: '盟友已在與該敵交戰。' }; }
+      var cdKey = cid + '|' + tid + '|' + enemyId;
+      var cdUntil = (state.war && state.war.playerAllyCallCooldowns) ? (state.war.playerAllyCallCooldowns[cdKey] || 0) : 0;
+      if (cdUntil > state.absMonth) {
+        return { ok: false, code: 'CALL_ALLY_COOLDOWN', message: '近期已遣使約盟共伐此敵，尚須待 ' + (cdUntil - state.absMonth) + ' 個月後方可再催。' };
+      }
       var honorProb = U().clamp(W.AID_HONOR_BASE + (cd.credit - 50) / 100 * W.AID_HONOR_CREDIT_WEIGHT - (allyAl.effective ? 0 : 0.4), 0.1, 0.92);
       return {
         ok: true, code: 'OK', honorProb: honorProb,
         preview: '向盟友' + u.nameOf(world, state, tid) + '國求援攻打' + u.nameOf(world, state, enemyId) + '國',
         apply: function (ctx) {
+          if (cid === ctx.playerCountryId) {
+            var cdMonths = (Game.Exp4app && Game.Exp4app.DEFAULT_CONST && Game.Exp4app.DEFAULT_CONST.CALL_ALLY_PLAYER_COOLDOWN_MONTHS) || 6;
+            if (!state.war.playerAllyCallCooldowns) { state.war.playerAllyCallCooldowns = {}; }
+            state.war.playerAllyCallCooldowns[cdKey] = ctx.settledAbsMonth + cdMonths;
+          }
           if (tid === ctx.playerCountryId) {
             state.war.proposals.push({
               id: 'PR_' + state.war.nextSeq.prop, kind: 'CALL_ALLY', fromCountryId: cid, toCountryId: tid, enemyCountryId: enemyId,

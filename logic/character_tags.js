@@ -155,6 +155,38 @@
     return raw.slice(0, limit - 1) + '…';
   }
 
+  /**
+   * 共用純函式：依純可觀察資訊計算本國在職大臣的「有異動徵兆」標記表（門檻 40、最多標 2 人）。
+   * 朝堂人物卡與出兵推薦武將共用此函式，保證名單嚴格一致（純重構，不改朝堂結果）。
+   */
+  function computeSuspicionFlagMapFromViews(activeViews, currentAbsMonth, EC2, EC) {
+    var c2 = EC2 || (Game.Exp4app && Game.Exp4app.DEFAULT_CONST) || null;
+    var c = EC || Game.Exp4ap.DEFAULT_CONST;
+    var suspFlagById = {};
+    if (!c2 || !Array.isArray(activeViews)) { return suspFlagById; }
+    var suspList = activeViews.map(function (m) {
+      var s = computeSuspicionScore(m, currentAbsMonth, c2, c);
+      return { id: m.id, score: s.score, distinctCount: s.distinctCount, powerRank: computePowerRank(m, c) };
+    }).filter(function (x) {
+      return x.score >= c2.SUSPICION_TAG_THRESHOLD;
+    });
+    suspList.sort(function (a, b) {
+      if (b.score !== a.score) { return b.score - a.score; }
+      if (b.distinctCount !== a.distinctCount) { return b.distinctCount - a.distinctCount; }
+      if (b.powerRank !== a.powerRank) { return b.powerRank - a.powerRank; }
+      return compareIds(a.id, b.id);
+    });
+    suspList.slice(0, c2.SUSPICION_TAG_MAX_COUNT).forEach(function (x) { suspFlagById[x.id] = true; });
+    return suspFlagById;
+  }
+
+  function computeSuspicionFlagMap(world, state, playerCountryId, CT, EC, EC2) {
+    var cv = Game.Court._view.buildCourtView(world, state, playerCountryId, CT || Game.Court.DEFAULT_CONST);
+    if (!cv) { return {}; }
+    var activeViews = cv.ministers.filter(function (m) { return m.status === 'active'; });
+    return computeSuspicionFlagMapFromViews(activeViews, state.absMonth || 0, EC2, EC);
+  }
+
   function buildCourtCardsView(world, state, playerCountryId, CT, EC) {
     var c = EC || Game.Exp4ap.DEFAULT_CONST;
     var cv = Game.Court._view.buildCourtView(world, state, playerCountryId, CT);
@@ -163,22 +195,7 @@
     var activeViews = cv.ministers.filter(function (m) { return m.status === 'active'; });
     var c2 = (Game.Exp4app && Game.Exp4app.DEFAULT_CONST) || null;
     var curAbs = state.absMonth || 0;
-    var suspFlagById = {};
-    if (c2) {
-      var suspList = activeViews.map(function (m) {
-        var s = computeSuspicionScore(m, curAbs, c2, c);
-        return { id: m.id, score: s.score, distinctCount: s.distinctCount, powerRank: computePowerRank(m, c) };
-      }).filter(function (x) {
-        return x.score >= c2.SUSPICION_TAG_THRESHOLD;
-      });
-      suspList.sort(function (a, b) {
-        if (b.score !== a.score) { return b.score - a.score; }
-        if (b.distinctCount !== a.distinctCount) { return b.distinctCount - a.distinctCount; }
-        if (b.powerRank !== a.powerRank) { return b.powerRank - a.powerRank; }
-        return compareIds(a.id, b.id);
-      });
-      suspList.slice(0, c2.SUSPICION_TAG_MAX_COUNT).forEach(function (x) { suspFlagById[x.id] = true; });
-    }
+    var suspFlagById = computeSuspicionFlagMapFromViews(activeViews, curAbs, c2, c);
     var cards = activeViews.map(function (m) {
       var fId = m.factionId || 'clan';
       var fObj = c.FACTIONS[fId] || c.FACTIONS.clan;
@@ -239,6 +256,8 @@
     ensureMinisterPublicMeta: ensureMinisterPublicMeta,
     computePowerRank: computePowerRank,
     computeSuspicionScore: computeSuspicionScore,
+    computeSuspicionFlagMapFromViews: computeSuspicionFlagMapFromViews,
+    computeSuspicionFlagMap: computeSuspicionFlagMap,
     buildMinisterTagLine: buildMinisterTagLine,
     buildFirstScreenBio: buildFirstScreenBio,
     buildCourtCardsView: buildCourtCardsView

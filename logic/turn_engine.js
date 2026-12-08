@@ -299,7 +299,13 @@
       nextState.war.prevEnemyNear = nearMap;
     }
 
-    // 7. 評估停下條件（含第三階段朝廷與 4A 戰爭／外交／命令停下）
+    // 7. 評估停下條件（含第三階段朝廷與 4A 戰爭／外交／命令停下、4B-1.5 首次敵軍斥候預警）
+    var newScoutWarnings = opts.suppressRandomEvents ? []
+      : ((nextState.perception && Array.isArray(nextState.perception.enemyScoutReports))
+        ? nextState.perception.enemyScoutReports.filter(function (sr) {
+            return sr && sr.arrivedAbsMonth === settledAbsMonth && sr.isFirstAlert;
+          })
+        : []);
     var stopReasons = Trig.evaluateStopConditions({
       playerCountryId: playerCountryId,
       settledAbsMonth: settledAbsMonth,
@@ -313,7 +319,8 @@
       isFastForward: Boolean(opts.isFastForward),
       courtStep: opts.suppressRandomEvents ? null : courtStep,
       warStep: opts.suppressRandomEvents ? null : warStep,
-      memStep: opts.suppressRandomEvents ? null : memStep
+      memStep: opts.suppressRandomEvents ? null : memStep,
+      newScoutWarnings: newScoutWarnings
     }, T);
 
     // 8. 推進時鐘至下個月月初

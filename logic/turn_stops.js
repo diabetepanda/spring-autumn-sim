@@ -160,6 +160,12 @@
       });
     }
 
+    // 4B-1.5 B-5b：同一支來犯敵軍首次斥候急報抵達時停下快轉一次（不重複停）
+    var scoutAlerts = params.newScoutWarnings || [];
+    for (i = 0; i < scoutAlerts.length; i += 1) {
+      reasons.push({ code: SC.SCOUT_INCOMING_WARNING, label: scoutAlerts[i].summary, eventId: scoutAlerts[i].reportId });
+    }
+
     // (e) 快轉滿月停下
     if (isFastForward && consecutiveMonths >= T.FAST_FORWARD_MAX_MONTHS) {
       reasons.push({ code: SC.MAX_MONTHS_REACHED, label: '已連續快轉滿 ' + T.FAST_FORWARD_MAX_MONTHS + ' 個月，自動停下回報。', eventId: null });

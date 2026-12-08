@@ -145,6 +145,29 @@
       });
     }
 
+    // 2.5 4B-1.5 B-5b：斥候來犯急報（純讀 state.perception.enemyScoutReports，不進 truthEvents）
+    var scoutReps = (state.perception && Array.isArray(state.perception.enemyScoutReports))
+      ? state.perception.enemyScoutReports : [];
+    for (i = scoutReps.length - 1; i >= 0; i -= 1) {
+      var sr = scoutReps[i];
+      if (!sr || sr.expiresAbsMonth < settledAbs) { continue; }
+      items.push({
+        id: 'HL_' + sr.reportId,
+        rankType: 'SCOUT_INCOMING_WARNING',
+        badge: '斥候',
+        scope: 'player',
+        levelLabel: '重大',
+        needsDecision: true,
+        headline: truncateHeadline(sr.headline, c.HEADLINE_MAX_CHARS),
+        detail: sr.summary,
+        source: '邊境斥候',
+        asOf: { year: sr.spottedYear, month: sr.spottedMonth },
+        absMonth: sr.arrivedAbsMonth,
+        actionTab: 'military',
+        actionTargetId: sr.targetNodeId
+      });
+    }
+
     // 3. 已抵達本國朝廷異動徵兆（近 2 月）
     var signs = (state.court && Array.isArray(state.court.signs)) ? state.court.signs : [];
     for (i = signs.length - 1; i >= 0; i -= 1) {

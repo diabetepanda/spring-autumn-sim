@@ -25,6 +25,7 @@
           courtRelations: Game.Serialize.deepClone(prevState.perception.courtRelations || {}),
           diplomacyEdges: Game.Serialize.deepClone(prevState.perception.diplomacyEdges || {}),
           nodeIntel: Game.Serialize.deepClone(prevState.perception.nodeIntel || {}),
+          enemyScoutReports: Game.Serialize.deepClone(prevState.perception.enemyScoutReports || []),
           playerMoraleEst: prevState.perception.playerMoraleEst
         };
       } else {

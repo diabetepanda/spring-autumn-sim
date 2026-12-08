@@ -62,6 +62,7 @@
 | `logic/war_conquest.js` | 城邑易手、城池經濟轉移、國都陷落遷都最大連通區塊與滅國清理 |
 | `logic/war_battle_step.js` | 從 `war_armies.js` 拆出之同節點敵對野戰與跨月攻城月結算（含玩家攻城折損過半停下奏報） |
 | `logic/war_army_recall.js` | 4B-1.5 A 回合（D-050／D-051）：共用單月行軍推進、回師尋路、輾轉歸國、讀檔自動修復與在外軍隊白話視圖 |
+| `logic/war_scout_warning.js` | 4B-1.5 B 回合（D-055）：敵軍來犯斥候預警（0～1 月延遲佇列、模糊兵力與抵達月數、純感知地圖投影） |
 | `logic/war_armies.js` | 軍隊出兵／回師／駐守、逐月行軍、補給減員與 D-033 領兵兵權（`prestigeShare <= 20`） |
 | `logic/war_reports.js` | D-033 領兵大臣戰報扭曲與驗證、D-034 民心／士氣奏報失真與群臣建議方針 |
 | `logic/diplomacy.js` | 4A 基礎外交（宣戰與背盟失信、求和與和約、結盟、盟友求援、承認叛變新國） |
@@ -175,10 +176,12 @@
 | `logic/assault_intel.js` | D-042 玩家認知城防與守軍情報初始化與月度刷新（零真相鍵） |
 | `logic/assault_sim.js` | 從 `assault_estimate.js` 拆出之單次攻城／野戰模擬與公開資訊武將分布抽樣 |
 | `logic/assault_estimate.js` | D-042 純函式 `estimateAssault`（沿用實際戰鬥公式、純認知輸入、獨立 `rng.fork`） |
+| `logic/assault_general_eval.js` | 4B-1.5 B 回合（D-053）：與朝堂統一的出兵異動警告（≤2 人）與純公開資訊選將白話長短處 |
 | `logic/assault_recommend.js` | D-042 建議兵力（500 一級）、統一推薦武將排序與地圖敵城小窗資料 |
-| `ui/map_svg_layers.js` | 從 `ui/map_svg.js` 拆出之道路、節點、軍隊與行軍預覽 SVG 圖層建構 |
+| `ui/map_svg_layers.js` | 從 `ui/map_svg.js` 拆出之道路、節點、軍隊、來犯敵軍預警與行軍預覽 SVG 圖層建構 |
 | `ui/panel_military_tab.js` | 從 `ui/screen_state_ops.js` 拆出之軍事分頁與地圖出兵聯動 |
 | `logic/diplomacy_rebel.js` | D-043 承認叛變新國得失說明預覽與實際關係數值同步 |
+| `logic/diplomacy_call_ally.js` | 4B-1.5 B 回合（D-054）：玩家約盟共伐按鈕清單與純感知三段成功機會預覽（零真相讀取） |
 | `logic/clarity_const.js` | D-044～D-048 資訊清楚化顯示常數與白話文案（深凍結，不改既有公式） |
 | `logic/clarity_text.js` | D-045 兵力上限拆解、D-046 效果白話估算、D-048 他國城池資訊列（只用於顯示） |
 | `logic/garrison_advice.js` | D-044 守城建議兵力（只讀感知守軍與已抵達傳報，沿用攻城模擬，快取） |
@@ -188,7 +191,8 @@
 | `tests/test_phase4b1_clarity.js` | 4B-1 測試 55～61（守軍感知隔離、上限拆解、效果估算、證據強弱、資訊列、朝堂同宗摘要） |
 | `tests/tests_runner_4b1.js` | 測試 55～61 串接（不改既有測試判定） |
 | `tests/test_phase4b15_round_a.js` | 4B-1.5 A 回合測試 62～65（回師卡死回歸、輾轉歸國與讀檔修復、在外軍隊真月數與地圖標籤、攻城半損停下） |
-| `tests/tests_runner_4b15.js` | 測試 62～65 串接（不改既有測試判定） |
+| `tests/test_phase4b15_round_b.js` | 4B-1.5 B 回合測試 66～69（國情總覽掛回、異動一致與公開選將理由、約盟共伐純感知預覽、斥候來犯預警與地圖繪製） |
+| `tests/tests_runner_4b15.js` | 測試 62～69 串接（不改既有測試判定） |
 | `tests/node_run.js` | Node 無頭執行既有測試頁的輔助（需本機 jsdom；不改測試判定） |
 | `tests/tests_runner_phase4a.js` | 測試 29～44 串接與報表渲染器 |
 | `tests/headless_boot.js` | JavaScriptCore 無頭邏輯層載入器（終端機驗證輔助） |

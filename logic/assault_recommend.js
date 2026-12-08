@@ -120,21 +120,11 @@
     };
   }
 
-  function buildGeneralWarnings(pubMin, est, c2, W) {
-    var warns = [];
-    if (pubMin.assignedTroopPct >= c2.ESTIMATE_WARN_TROOP_SHARE_PCT) {
-      warns.push('兵權已達 ' + pubMin.assignedTroopPct + '%，再加兵恐難制');
+  function evalGeneralPublic(world, state, playerCid, pubMin, est, suspMap, c2, W) {
+    if (Game.Exp4app && Game.Exp4app._generalEval) {
+      return Game.Exp4app._generalEval.evaluateGeneral(pubMin, est, suspMap, c2, W);
     }
-    if (typeof est.estimatedMonths === 'number' && est.estimatedMonths > c2.ESTIMATE_WARN_LONG_MARCH_MONTHS) {
-      warns.push('路程逾 ' + c2.ESTIMATE_WARN_LONG_MARCH_MONTHS + ' 月，糧道吃緊');
-    } else if (typeof est.estimatedMonths === 'number' && est.estimatedMonths > W.SUPPLY_RANGE_MONTHS) {
-      warns.push('行軍逾 ' + W.SUPPLY_RANGE_MONTHS + ' 月，須防遠征斷糧');
-    }
-    if (pubMin.arrivedSignCount > 0) { warns.push('已有異動傳聞，授以兵權宜慎'); }
-    var rs = pubMin.reportStats || { correct: 0, wrong: 0 };
-    if (rs.wrong >= 2 && rs.wrong > rs.correct) { warns.push('往昔奏報屢有失實，軍情回報宜核實'); }
-    if (pubMin.age >= c2.ESTIMATE_WARN_OLD_AGE) { warns.push('年逾 ' + c2.ESTIMATE_WARN_OLD_AGE + ' 歲，遠征恐力有未逮'); }
-    return warns;
+    return { hasSuspicionWarning: false, warnings: [], pros: [], cons: [], reasonSummary: '' };
   }
 
   /** 先比平均勝率；相差 < tol（3%）視為相當，依序比兵權較低、路程較短、ID 破平（傳遞封閉分群排序） */
@@ -178,6 +168,9 @@
     var pMap = (opts && opts.perceivedMap) || Game.Court._mapView.buildPerceivedMapView(world, state, playerCid);
     var runOpts = { B: (opts && opts.B), T: (opts && opts.T), W: W, EC2: c2, perceivedMap: pMap };
     var avail = Core().listAvailablePublicGenerals(state, playerCid);
+    var suspMap = (Game.Exp4app && Game.Exp4app._generalEval)
+      ? Game.Exp4app._generalEval.getSuspicionFlagMap(world, state, playerCid, c2)
+      : {};
     var list = avail.map(function (pm) {
       var est = Core().estimateAssault(world, state, playerCid, {
         targetNodeId: params.targetNodeId,
@@ -185,11 +178,14 @@
         generalMinisterId: pm.id,
         routeIndex: params.routeIndex || 0
       }, runOpts);
+      var ev = evalGeneralPublic(world, state, playerCid, pm, est, suspMap, c2, W);
       return {
         ministerId: pm.id, name: pm.name, title: pm.title, publicImage: pm.publicImage,
         assignedTroopPct: pm.assignedTroopPct, estimatedMonths: est.estimatedMonths,
         winProb: est.winProb, winLow: est.winLow, winHigh: est.winHigh,
-        winRangeText: est.winRangeText, warnings: buildGeneralWarnings(pm, est, c2, W)
+        winRangeText: est.winRangeText, warnings: ev.warnings,
+        hasSuspicionWarning: ev.hasSuspicionWarning,
+        pros: ev.pros, cons: ev.cons, reasonSummary: ev.reasonSummary
       };
     });
     return sortGeneralsWithTieRule(list, tol).slice(0, c2.ESTIMATE_TOP_GENERALS_COUNT || 3);

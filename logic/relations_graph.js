@@ -183,6 +183,9 @@
     if (Game.Exp4app && Game.Exp4app._assaultIntel) {
       Game.Exp4app._assaultIntel.refreshNodeIntelMonth(world, state, playerCountryId, arrivedIntel);
     }
+    if (Game.War && Game.War._scoutWarning) {
+      Game.War._scoutWarning.stepEnemyScoutWarnings(world, state, playerCountryId);
+    }
   }
 
   function getPerceivedCourtEdgesForMinister(state, playerCountryId, ministerId) {

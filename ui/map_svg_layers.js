@@ -141,12 +141,21 @@
     return out.join('');
   }
 
-  function buildArmiesMarkup(armies) {
-    if (!Array.isArray(armies) || armies.length === 0) { return ''; }
-    var out = ['<g id="map-armies" pointer-events="none">'];
+  function buildArmiesMarkup(armies, scoutedEnemies) {
+    var listA = Array.isArray(armies) ? armies : [];
+    var listS = Array.isArray(scoutedEnemies) ? scoutedEnemies : [];
+    if (listA.length === 0 && listS.length === 0) { return ''; }
+    var scoutKeySet = {};
     var i;
-    for (i = 0; i < armies.length; i += 1) {
-      var a = armies[i];
+    for (i = 0; i < listS.length; i += 1) {
+      scoutKeySet[listS[i].ownerId + '|' + Math.round(listS[i].x) + '|' + Math.round(listS[i].y)] = true;
+    }
+    var out = ['<g id="map-armies" pointer-events="none">'];
+    for (i = 0; i < listA.length; i += 1) {
+      var a = listA[i];
+      if (!a.isMine && scoutKeySet[a.ownerId + '|' + Math.round(a.x) + '|' + Math.round(a.y)]) {
+        continue;
+      }
       if (typeof a.toX === 'number' && typeof a.toY === 'number') {
         out.push('<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + a.toX.toFixed(1) + '" y2="' + a.toY.toFixed(1) + '" stroke="' + escXml(a.color) + '" stroke-width="2.4" stroke-dasharray="4,2"/>');
       }
@@ -161,6 +170,33 @@
         out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="13" rx="2.5" fill="#fffdf6" fill-opacity="0.92" stroke="' + escXml(a.color) + '" stroke-width="0.9"/>');
         out.push('<text x="' + (bx + 4).toFixed(1) + '" y="' + (by + 9.8).toFixed(1) + '" font-size="9" font-weight="bold" fill="#231910">' + escXml(txt) + '</text>');
       }
+    }
+    if (listS.length > 0) {
+      out.push('<g id="map-scouted-enemies" pointer-events="none">');
+      for (i = 0; i < listS.length; i += 1) {
+        var s = listS[i];
+        if (typeof s.targetX === 'number' && typeof s.targetY === 'number') {
+          out.push('<line x1="' + s.x.toFixed(1) + '" y1="' + s.y.toFixed(1) + '" x2="' + s.targetX.toFixed(1) + '" y2="' + s.targetY.toFixed(1) + '" stroke="#a81c1c" stroke-width="2.3" stroke-dasharray="5,3"/>');
+          var sAng = Math.atan2(s.targetY - s.y, s.targetX - s.x);
+          var ax1 = (s.targetX - Math.cos(sAng - 0.5) * 9).toFixed(1);
+          var ay1 = (s.targetY - Math.sin(sAng - 0.5) * 9).toFixed(1);
+          var ax2 = (s.targetX - Math.cos(sAng + 0.5) * 9).toFixed(1);
+          var ay2 = (s.targetY - Math.sin(sAng + 0.5) * 9).toFixed(1);
+          out.push('<polygon points="' + s.targetX.toFixed(1) + ',' + s.targetY.toFixed(1) + ' ' + ax1 + ',' + ay1 + ' ' + ax2 + ',' + ay2 + '" fill="#a81c1c" stroke="#fff7e2" stroke-width="0.8"/>');
+        }
+        var sx = s.x;
+        var sy = s.y - 10;
+        out.push('<polygon data-scout-warning="1" points="' + sx.toFixed(1) + ',' + (sy - 6).toFixed(1) + ' ' + (sx + 6).toFixed(1) + ',' + sy.toFixed(1) + ' ' + sx.toFixed(1) + ',' + (sy + 6).toFixed(1) + ' ' + (sx - 6).toFixed(1) + ',' + sy.toFixed(1) + '" fill="' + escXml(s.color) + '" stroke="#a81c1c" stroke-width="1.5"/>');
+        if (s.mapBadgeText) {
+          var sTxt = String(s.mapBadgeText);
+          var sBw = Math.max(46, sTxt.length * 7.4 + 10);
+          var sBx = sx + 8;
+          var sBy = sy - 7;
+          out.push('<rect x="' + sBx.toFixed(1) + '" y="' + sBy.toFixed(1) + '" width="' + sBw.toFixed(1) + '" height="14" rx="2.5" fill="#fdecea" fill-opacity="0.95" stroke="#a81c1c" stroke-width="1.0"/>');
+          out.push('<text x="' + (sBx + 4).toFixed(1) + '" y="' + (sBy + 10.2).toFixed(1) + '" font-size="9" font-weight="bold" fill="#7f1010">' + escXml(sTxt) + '</text>');
+        }
+      }
+      out.push('</g>');
     }
     out.push('</g>');
     return out.join('');

@@ -104,6 +104,8 @@
     var pr = Game.War._preview.previewStateCommand(world, dynState, cid, cmd, Game.Balance.DEFAULT_CONST, Game.Turn.DEFAULT_CONST, Game.War.DEFAULT_CONST);
     if (cmd && cmd.type === 'RECOGNIZE_REBEL' && Game.Exp4app && Game.Exp4app._dipCards && Game.Exp4app._dipCards.enrichRecognizePreview) {
       pr = Game.Exp4app._dipCards.enrichRecognizePreview(pr, world, dynState, cid, cmd.targetCountryId, Game.Exp4app.DEFAULT_CONST);
+    } else if (cmd && cmd.type === 'CALL_ALLY' && Game.Exp4app && Game.Exp4app._dipCallAlly) {
+      pr = Game.Exp4app._dipCallAlly.enrichCallAllyPreview(pr, world, dynState, cid, cmd.targetCountryId, cmd.enemyCountryId, Game.Exp4app.DEFAULT_CONST);
     }
     return clone(pr);
   }

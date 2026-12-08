@@ -74,6 +74,12 @@
         top.appendChild(el('span', 'exp-assault-gen-name', (idx + 1) + '. ' + g.title + ' ' + g.name + '（' + g.publicImage + '・兵權 ' + g.assignedTroopPct + '%）'));
         top.appendChild(el('span', 'exp-dip-pill', '勝算 ' + g.winRangeText));
         row.appendChild(top);
+        if (g.pros && g.pros.length > 0) {
+          row.appendChild(el('div', 'exp-gen-pros', '長處：' + g.pros.join('；')));
+        }
+        if (g.cons && g.cons.length > 0) {
+          row.appendChild(el('div', 'exp-gen-cons', '短處：' + g.cons.join('；')));
+        }
         if (g.warnings && g.warnings.length > 0) {
           row.appendChild(el('div', 'risk-note', '提醒：' + g.warnings.join('；')));
         }

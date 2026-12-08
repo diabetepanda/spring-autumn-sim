@@ -222,3 +222,11 @@
 }
 .exp-dip-compact-toggle { flex-shrink: 0; color: #7a6a58; font-size: 11px; }
 .exp-dip-compact-body { padding: 6px 8px; border-top: 1px dashed #cfc4b2; background: #faf6ec; }
+
+/* 8. 4B-1.5 B 回合（D-052～D-055）：國情總覽緊湊樣式與選將白話長短處（零動畫） */
+.exp-metric-link { cursor: pointer; background: #ebe1ce; border-color: #9e8a6b; color: #3a2b1c; font-weight: bold; }
+.exp-dash-panel .dash-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.exp-dash-panel .dash-card { padding: 6px 8px; }
+.exp-dash-panel .sparkline-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
+.exp-gen-pros { font-size: 11px; color: #1e5b37; margin-top: 2px; }
+.exp-gen-cons { font-size: 11px; color: #6e4f1d; margin-top: 1px; }

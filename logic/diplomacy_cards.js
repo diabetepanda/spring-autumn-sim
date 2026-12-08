@@ -134,7 +134,10 @@
         declareWar: P.previewStateCommand(world, state, playerCountryId, { type: 'DECLARE_WAR', targetCountryId: cid }, B, T, W),
         proposePeace: P.previewStateCommand(world, state, playerCountryId, { type: 'PROPOSE_PEACE', targetCountryId: cid }, B, T, W),
         proposeAlly: P.previewStateCommand(world, state, playerCountryId, { type: 'PROPOSE_ALLIANCE', targetCountryId: cid }, B, T, W),
-        recognizeRebel: recPreview
+        recognizeRebel: recPreview,
+        callAllyOptions: (allied && Game.Exp4app && Game.Exp4app._dipCallAlly)
+          ? Game.Exp4app._dipCallAlly.buildCallAllyOptionsForCard(world, state, playerCountryId, cid, B, T, W, c2)
+          : []
       };
     });
 
@@ -183,6 +186,12 @@
       Game.Exp4ap._rel.setDiplomacyEdge(state, playerCid, tid, 'allied', when + '締結盟約', y, m);
     } else if (cmd.type === 'RECOGNIZE_REBEL' && tid && Game.Exp4app._dipRebel) {
       Game.Exp4app._dipRebel.applyRecognizeRelationSync(state, playerCid, tid, when, y, m, world);
+    } else if (cmd.type === 'CALL_ALLY' && tid && cmd.enemyCountryId && msg) {
+      if (msg.indexOf('應援') !== -1) {
+        Game.Exp4ap._rel.setDiplomacyEdge(state, tid, cmd.enemyCountryId, 'war', when + '應我約盟宣戰', y, m);
+      } else {
+        Game.Exp4ap._rel.setDiplomacyEdge(state, playerCid, tid, 'allied', when + '婉拒約盟共伐', y, m);
+      }
     } else if (cmd.type === 'RESPOND_PROPOSAL' && msg) {
       var pr = (state.war && state.war.proposals || []).filter(function (p) { return p.id === cmd.proposalId; })[0];
       if (pr) {
