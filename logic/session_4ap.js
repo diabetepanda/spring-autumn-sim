@@ -27,6 +27,15 @@
     if (Game.War && Game.War._scoutWarning) {
       Game.War._scoutWarning.ensureScoutState(state);
     }
+    if (Game.Exp4b15c && Game.Exp4b15c._peace) {
+      Game.Exp4b15c._peace.ensurePeaceState(state);
+    }
+    if (Game.Exp4b15c && Game.Exp4b15c._warLoot) {
+      Game.Exp4b15c._warLoot.ensureWarLootState(state);
+    }
+    if (Game.Coalition && Game.Coalition._engine) {
+      Game.Coalition._engine.ensureCoalitionState(state);
+    }
   }
 
   function validate4apState(state, world, errors) {

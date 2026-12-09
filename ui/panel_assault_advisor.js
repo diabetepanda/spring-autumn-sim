@@ -62,33 +62,49 @@
     btnRow.appendChild(btnGen);
     box.appendChild(btnRow);
 
+    var notRec = advice.notRecommendedGenerals || [];
+    function renderGenRow(container, g, idxLabel, isNotRec) {
+      var row = el('div', 'exp-assault-gen-row' + (g.ministerId === currentGenId ? ' is-current' : '') + (isNotRec ? ' is-not-rec' : ''));
+      var top = el('div', 'exp-assault-gen-top');
+      var scoreTxt = typeof g.suitabilityScore === 'number' ? ('適任分 ' + g.suitabilityScore) : '';
+      top.appendChild(el('span', 'exp-assault-gen-name', idxLabel + g.title + ' ' + g.name + '（' + g.publicImage + '・兵權 ' + g.assignedTroopPct + '%）'));
+      if (scoreTxt) { top.appendChild(el('span', 'exp-dip-pill is-suit-score', scoreTxt)); }
+      top.appendChild(el('span', 'exp-dip-pill', '勝算 ' + g.winRangeText));
+      row.appendChild(top);
+      if (Array.isArray(g.suitabilityFactors) && g.suitabilityFactors.length > 0) {
+        row.appendChild(el('div', 'seed-meta', '適任明細：' + g.suitabilityFactors.map(function (f) { return f.text; }).join('｜')));
+      }
+      if (g.pros && g.pros.length > 0) {
+        row.appendChild(el('div', 'exp-gen-pros', '長處：' + g.pros.join('；')));
+      }
+      if (g.cons && g.cons.length > 0) {
+        row.appendChild(el('div', 'exp-gen-cons', '短處：' + g.cons.join('；')));
+      }
+      if (g.warnings && g.warnings.length > 0) {
+        row.appendChild(el('div', 'risk-note', '提醒：' + g.warnings.join('；')));
+      }
+      row.addEventListener('click', function () {
+        if (handlers && handlers.onApplyGeneral) { handlers.onApplyGeneral(g.ministerId); }
+      });
+      container.appendChild(row);
+    }
+
     if (gens.length > 0) {
-      box.appendChild(el('div', 'dash-label', '推薦武將（估計勝算前 3 位，點選只填入主將欄）：'));
+      box.appendChild(el('div', 'dash-label', '推薦武將（依本次出征適任分排序前 3 位，僅列無重大異動者）：'));
       if (advice.generalsTieNote) {
         box.appendChild(el('div', 'exp-assault-tie-note', advice.generalsTieNote));
       }
       var gList = el('div', 'exp-assault-gens');
-      gens.forEach(function (g, idx) {
-        var row = el('div', 'exp-assault-gen-row' + (g.ministerId === currentGenId ? ' is-current' : ''));
-        var top = el('div', 'exp-assault-gen-top');
-        top.appendChild(el('span', 'exp-assault-gen-name', (idx + 1) + '. ' + g.title + ' ' + g.name + '（' + g.publicImage + '・兵權 ' + g.assignedTroopPct + '%）'));
-        top.appendChild(el('span', 'exp-dip-pill', '勝算 ' + g.winRangeText));
-        row.appendChild(top);
-        if (g.pros && g.pros.length > 0) {
-          row.appendChild(el('div', 'exp-gen-pros', '長處：' + g.pros.join('；')));
-        }
-        if (g.cons && g.cons.length > 0) {
-          row.appendChild(el('div', 'exp-gen-cons', '短處：' + g.cons.join('；')));
-        }
-        if (g.warnings && g.warnings.length > 0) {
-          row.appendChild(el('div', 'risk-note', '提醒：' + g.warnings.join('；')));
-        }
-        row.addEventListener('click', function () {
-          if (handlers && handlers.onApplyGeneral) { handlers.onApplyGeneral(g.ministerId); }
-        });
-        gList.appendChild(row);
-      });
+      gens.forEach(function (g, idx) { renderGenRow(gList, g, (idx + 1) + '. ', false); });
       box.appendChild(gList);
+    }
+    if (notRec.length > 0) {
+      var nrDet = el('details', 'exp-not-rec-box');
+      nrDet.appendChild(el('summary', 'risk-note', '不建議出征（重大異動或過老，共 ' + notRec.length + ' 人）'));
+      var nrList = el('div', 'exp-assault-gens');
+      notRec.forEach(function (g) { renderGenRow(nrList, g, '[慎] ', true); });
+      nrDet.appendChild(nrList);
+      box.appendChild(nrDet);
     }
 
     parent.appendChild(box);

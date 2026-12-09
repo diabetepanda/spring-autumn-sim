@@ -1,90 +1,15 @@
 /**
  * logic/turn_engine.js
- * 回合引擎主流程（完全決定性、不呼叫 AI、不碰 DOM）：
+ * 回合引擎主流程（完全決定性、不呼叫 AI、不碰 DOM；D-056 拆出 initDynamicState 與 stepWarMonth 至 turn_engine_helpers.js）：
  * - initDynamicState：建立開局動態狀態，派生盟約期限與第三階段朝廷（D-025）
- * - stepOneMonth：依 D-007 順序完成糧食人口、朝廷（繼承／調查／招募／徵兆／叛變／奏報／進言）、情報抵達、觸發點與原子驗證
+ * - stepOneMonth：依 D-007 順序完成糧食人口、朝廷、戰爭外交、奏章、情報抵達、觸發點與原子驗證
  * 嚴禁使用系統內建非決定性亂數或時間來源。
  */
 (function (Game) {
   'use strict';
 
-  function compareIds(a, b) {
-    return a < b ? -1 : (a > b ? 1 : 0);
-  }
-
-  function cloneStateForStep(prevState, forceDeep) {
-    return Game.Turn._engineHelpers.cloneStateForStep(prevState, forceDeep);
-  }
-
-  function pruneWarHistory(state, settledAbsMonth, W) {
-    return Game.Turn._engineHelpers.pruneWarHistory(state, settledAbsMonth, W);
-  }
-
   function initDynamicState(world, playerCountryId, B, T) {
-    var Cal = Game.Turn._calendar;
-    var Intel = Game.Turn._intel;
-    var FP = Game.Turn._foodPop;
-    var CT = Game.Court.DEFAULT_CONST;
-    var majorIds = Object.keys(world.truth.countries).sort(compareIds);
-    var countries = {};
-    var i;
-
-    for (i = 0; i < majorIds.length; i += 1) {
-      var cid = majorIds[i];
-      var tc = world.truth.countries[cid];
-      countries[cid] = {
-        foodStock: Math.max(0, Math.round(tc.foodStock)),
-        population: Math.max(T.POP_MIN, Math.round(tc.population)),
-        popFrac: 0,
-        troops: Math.max(1, Math.round(tc.troops)),
-        foodYield: Math.max(0, Math.round(tc.foodYield)),
-        pendingHarvestPenalty: 0,
-        inFamine: false,
-        famineSeverity: 0,
-        lastFamineEventAbsMonth: null
-      };
-    }
-
-    var nodeOwners = {};
-    var nodeTypes = {};
-    for (i = 0; i < world.map.nodes.length; i += 1) {
-      nodeOwners[world.map.nodes[i].id] = world.map.nodes[i].owner;
-      nodeTypes[world.map.nodes[i].id] = world.map.nodes[i].type;
-    }
-
-    var alliances = FP.initAlliances(world, B, T);
-    var perception = Intel.initPlayerPerception(world, playerCountryId, alliances, B, T);
-    var court = Game.Court._init.initCourts(world, B, CT);
-    var startAbs = Cal.toAbsMonth(1, B.START_MONTH, B);
-
-    var dyn = {
-      year: 1,
-      month: B.START_MONTH,
-      absMonth: startAbs,
-      turnIndex: 0,
-      lastSettled: null,
-      monthFlags: Cal.getMonthFlags(B.START_MONTH, B, T),
-      countries: countries,
-      dynamicCountries: {},
-      dynamicCountriesTruth: {},
-      dynamicRelations: {},
-      nodeOwners: nodeOwners,
-      nodeTypes: nodeTypes,
-      alliances: alliances,
-      court: court,
-      truthEvents: [],
-      perception: perception,
-      pendingTriggers: [],
-      lastStopReasons: [],
-      nextEventSeq: 1
-    };
-    if (Game.War && Game.War._util) {
-      Game.War._util.initWarState(world, dyn, B, T, Game.War.DEFAULT_CONST);
-    }
-    if (Game.Exp4ap && Game.Exp4ap._session) {
-      Game.Exp4ap._session.ensure4apState(world, dyn, playerCountryId);
-    }
-    return dyn;
+    return Game.Turn._engineHelpers.initDynamicState(world, playerCountryId, B, T);
   }
 
   function stepOneMonth(world, prevState, playerCountryId, B, T, options) {
@@ -95,12 +20,13 @@
     var Intel = Game.Turn._intel;
     var Trig = Game.Turn._triggers;
     var Val = Game.Turn._validate;
+    var H = Game.Turn._engineHelpers;
     var CT = opts.courtConst || Game.Court.DEFAULT_CONST;
     var W = opts.warConst || (Game.War ? Game.War.DEFAULT_CONST : null);
     var prevTruthLen = prevState.truthEvents ? prevState.truthEvents.length : 0;
     var prevIntelLen = prevState.perception && prevState.perception.intel ? prevState.perception.intel.length : 0;
 
-    var nextState = cloneStateForStep(prevState, Boolean(opts.forceFullClone));
+    var nextState = H.cloneStateForStep(prevState, Boolean(opts.forceFullClone));
     var settledYear = prevState.year;
     var settledMonth = prevState.month;
     var settledAbsMonth = prevState.absMonth;
@@ -126,7 +52,6 @@
       Game.War._economy.beginPlayerLedger(nextState, playerCountryId, settledYear, settledMonth);
     }
 
-    // 確保動態叛變新國之國都亦在 travelCache 中
     if (nextState.dynamicCountries) {
       var dynIds = Object.keys(nextState.dynamicCountries);
       var di;
@@ -187,72 +112,29 @@
     // 3. 人口月變動
     FP.settlePopulationMonth(world, nextState, B, T, playerCountryId);
 
-    // 4. 第三階段朝廷月結算（年齡繼承、調查、招募、徵兆、叛變／政變、奏報、進言、AI 規則）
+    // 4. 第三階段朝廷月結算
     var baseMonthEvents = earlyEvents.concat(famineEvents);
     var courtStep = nextState.court
       ? Game.Court.stepCourtsMonth({
-          state: nextState,
-          world: world,
-          playerCountryId: playerCountryId,
-          settledYear: settledYear,
-          settledMonth: settledMonth,
-          settledAbsMonth: settledAbsMonth,
-          travelCache: travelCache,
-          seqRef: seqRef,
-          monthRng: monthRng.fork('court'),
-          baseMonthEvents: baseMonthEvents,
-          B: B,
-          T: T,
-          CT: CT,
+          state: nextState, world: world, playerCountryId: playerCountryId,
+          settledYear: settledYear, settledMonth: settledMonth, settledAbsMonth: settledAbsMonth,
+          travelCache: travelCache, seqRef: seqRef, monthRng: monthRng.fork('court'),
+          baseMonthEvents: baseMonthEvents, B: B, T: T, CT: CT,
           suppressRandom: Boolean(opts.suppressRandomEvents)
         })
       : { courtEvents: [], completedInvestigations: [], playerWarningMinisters: [] };
 
-    // 4.5 第四階段 A：內政、外交、規則式戰略方針、行軍與戰鬥攻城、領兵戰報（D-030~D-034）
+    // 4.5 第四階段 A/B：內政、外交、規則方針、合縱聯軍、行軍攻城、領兵戰報
     var warEvents = [];
-    var warStep = null;
-    if (nextState.war && W) {
-      Game.War._util.ensureAll(world, nextState, W);
-      var wCtx = {
-        world: world, state: nextState, playerCountryId: playerCountryId,
-        settledYear: settledYear, settledMonth: settledMonth, settledAbsMonth: settledAbsMonth,
-        travelCache: travelCache, seqRef: seqRef, rootRng: rootRng, B: B, T: T,
-        events: warEvents, suppressRandom: Boolean(opts.suppressRandomEvents)
-      };
-      var completedCmds = Game.War._domestic.stepDomesticMonth(world, nextState, W, B, T, playerCountryId, wCtx);
-      var dipStep = Game.Diplomacy.stepDiplomacyMonth(wCtx, W);
-      if (!opts.suppressRandomEvents) {
-        Game.Directive.stepDirectivesMonth(wCtx, W);
-      }
-      var armStep = Game.War._armies.stepArmiesMonth(wCtx, W);
-      var pBattleReps = Game.War._reports.generateBattleReports(
-        nextState, world, playerCountryId, armStep.playerBattleEvents, monthRng.fork('wrep'), CT
-      );
-      Game.War._economy.finalizePlayerLedger(nextState, playerCountryId);
-      // 記錄玩家近 24 月國力快照供極簡折線圖
-      var pCd = nextState.countries[playerCountryId];
-      if (pCd) {
-        nextState.war.playerHistory.push({
-          y: settledYear, m: settledMonth, pop: pCd.population, food: pCd.foodStock,
-          troops: pCd.troops, tre: pCd.treasury
-        });
-        if (nextState.war.playerHistory.length > W.PLAYER_HISTORY_KEEP_MONTHS) {
-          nextState.war.playerHistory = nextState.war.playerHistory.slice(nextState.war.playerHistory.length - W.PLAYER_HISTORY_KEEP_MONTHS);
-        }
-      }
-      pruneWarHistory(nextState, settledAbsMonth, W);
-      warStep = {
-        enemyEnteredPlayer: armStep.enemyEnteredPlayer,
-        playerBattleReports: pBattleReps,
-        playerSiegeAlerts: armStep.playerSiegeAlerts || [],
-        pendingPlayerCalls: dipStep.pendingPlayerCalls,
-        expiredPlayerTruces: dipStep.expiredPlayerTruces,
-        completedCmds: completedCmds,
-        playerFallen: Boolean(nextState.war.playerFallen)
-      };
-    }
+    var warStep = H.stepWarMonth({
+      world: world, state: nextState, playerCountryId: playerCountryId,
+      settledYear: settledYear, settledMonth: settledMonth, settledAbsMonth: settledAbsMonth,
+      travelCache: travelCache, seqRef: seqRef, rootRng: rootRng, monthRng: monthRng,
+      B: B, T: T, W: W, CT: CT, warEvents: warEvents,
+      suppressRandomEvents: Boolean(opts.suppressRandomEvents)
+    });
 
-    // 4.8 4A+：奏章（不寫入 truthEvents）、延遲／逾期後果與朝廷認知關係更新（D-036、D-037）
+    // 4.8 4A+：奏章、延遲／逾期後果與朝廷認知關係更新
     var memStep = null;
     if (Game.Exp4ap && Game.Exp4ap._memEngine && W) {
       Game.Exp4ap._session.ensure4apState(world, nextState, playerCountryId);
@@ -277,13 +159,15 @@
     var delivery = Intel.deliverArrivingIntel(
       nextState, world, playerCountryId, settledYear, settledMonth, settledAbsMonth, B, T
     );
+    if (!opts.suppressRandomEvents && Game.Coalition && Game.Coalition._view && Game.Coalition._view.stepCoalitionRumors) {
+      Game.Coalition._view.stepCoalitionRumors(world, nextState, playerCountryId);
+    }
 
-    // 6. 收集 AI 重新決策觸發點（純函式，含 A/B 類觸發與 4A 觸發）
+    // 6. 收集 AI 重新決策觸發點
     var newTriggers = Trig.collectRedecisionTriggers(prevState, nextState, monthEvents, T, world);
     for (i = 0; i < newTriggers.length; i += 1) {
       nextState.pendingTriggers.push(newTriggers[i]);
     }
-    // 記錄敵軍靠近國都旗標供下月去重
     if (nextState.war && W) {
       var nearMap = {};
       var gMap = Game.War._routes.getGraph(world, B);
@@ -299,7 +183,7 @@
       nextState.war.prevEnemyNear = nearMap;
     }
 
-    // 7. 評估停下條件（含第三階段朝廷與 4A 戰爭／外交／命令停下、4B-1.5 首次敵軍斥候預警）
+    // 7. 評估停下條件
     var newScoutWarnings = opts.suppressRandomEvents ? []
       : ((nextState.perception && Array.isArray(nextState.perception.enemyScoutReports))
         ? nextState.perception.enemyScoutReports.filter(function (sr) {
@@ -343,28 +227,18 @@
     var vRes = Val.validateDynamicState(nextState, world, B, T, valOpts);
     if (!vRes.ok) {
       return {
-        ok: false,
-        code: 'TURN_VALIDATION_FAILED',
+        ok: false, code: 'TURN_VALIDATION_FAILED',
         message: '回合狀態驗證失敗：' + vRes.errors.join('；'),
         validationErrors: vRes.errors,
-        nextState: null,
-        monthEvents: [],
-        arrivedIntel: [],
-        newTriggers: [],
-        stopReasons: []
+        nextState: null, monthEvents: [], arrivedIntel: [], newTriggers: [], stopReasons: []
       };
     }
 
     return {
-      ok: true,
-      code: 'OK',
+      ok: true, code: 'OK',
       message: '已完成第 ' + settledYear + ' 年 ' + settledMonth + ' 月結算。',
-      validationErrors: [],
-      nextState: nextState,
-      monthEvents: monthEvents,
-      arrivedIntel: delivery.arrivedIntel,
-      newTriggers: newTriggers,
-      stopReasons: stopReasons
+      validationErrors: [], nextState: nextState, monthEvents: monthEvents,
+      arrivedIntel: delivery.arrivedIntel, newTriggers: newTriggers, stopReasons: stopReasons
     };
   }
 

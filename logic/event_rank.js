@@ -128,19 +128,20 @@
       var n = notices[i];
       if (settledAbs - n.absMonth > 2) { continue; }
       var isMilNotice = n.kind === 'ARMY_FALLBACK_RETURN' || n.kind === 'SIEGE_HEAVY_LOSS';
+      var isCoalNotice = n.kind === 'COALITION_EVENT' || n.kind === 'COALITION_BETRAY' || n.kind === 'COALITION_DELAY';
       items.push({
         id: 'HL_' + n.id,
-        rankType: isMilNotice ? 'BATTLE_REPORT' : (n.kind === 'MEMORIAL_EXPIRED' ? 'MEMORIAL_EXPIRED' : 'MEMORIAL_DELAYED'),
-        badge: isMilNotice ? '軍報' : (n.kind === 'MEMORIAL_EXPIRED' ? '逾期' : '政務'),
+        rankType: isMilNotice ? 'BATTLE_REPORT' : (isCoalNotice ? 'ALLY_CALL' : (n.kind === 'MEMORIAL_EXPIRED' ? 'MEMORIAL_EXPIRED' : 'MEMORIAL_DELAYED')),
+        badge: isMilNotice ? '軍報' : (isCoalNotice ? '合縱' : (n.kind === 'MEMORIAL_EXPIRED' ? '逾期' : '政務')),
         scope: 'player',
-        levelLabel: n.kind === 'SIEGE_HEAVY_LOSS' ? '重大' : '顯著',
+        levelLabel: (n.kind === 'SIEGE_HEAVY_LOSS' || n.kind === 'COALITION_BETRAY') ? '重大' : '顯著',
         needsDecision: n.kind === 'SIEGE_HEAVY_LOSS',
         headline: truncateHeadline(n.title, c.HEADLINE_MAX_CHARS),
         detail: n.detail,
-        source: isMilNotice ? '前線軍報' : '朝廷',
+        source: isMilNotice ? '前線軍報' : (isCoalNotice ? '聯軍使報' : '朝廷'),
         asOf: { year: n.year, month: n.month },
         absMonth: n.absMonth,
-        actionTab: isMilNotice ? 'military' : 'court',
+        actionTab: isMilNotice ? 'military' : (isCoalNotice ? 'diplomacy' : 'court'),
         actionTargetId: null
       });
     }
@@ -165,6 +166,91 @@
         absMonth: sr.arrivedAbsMonth,
         actionTab: 'military',
         actionTargetId: sr.targetNodeId
+      });
+    }
+
+    // 2.6 4B-1.5 C-1/C-3/C-6：敵國求和待覆、破城戰後結算卡、近期戰役戰報
+    var props = (state.war && Array.isArray(state.war.proposals)) ? state.war.proposals : [];
+    for (i = 0; i < props.length; i += 1) {
+      var pr = props[i];
+      if (!pr || pr.status !== 'pending' || pr.toCountryId !== playerCountryId || pr.kind !== 'PEACE') { continue; }
+      var fNm = Game.War && Game.War._util ? Game.War._util.nameOf(world, state, pr.fromCountryId) : pr.fromCountryId;
+      var remP = Math.max(1, (pr.expireAbsMonth || state.absMonth) - state.absMonth);
+      items.push({
+        id: 'HL_PEACE_' + pr.id,
+        rankType: 'ALLY_CALL',
+        badge: '和使',
+        scope: 'player',
+        levelLabel: '重大',
+        needsDecision: true,
+        headline: truncateHeadline(fNm + '國遣使求和（' + (pr.termSummary || '單純停戰') + '）', c.HEADLINE_MAX_CHARS),
+        detail: fNm + '國遣使求和，條件：' + (pr.termSummary || '單純停戰') + '，和約期限 ' + (pr.truceMonths || 24) + ' 月（尚餘 ' + remP + ' 月回覆，逾期視同拒絕）。',
+        source: '外交使節',
+        asOf: Cal.fromAbsMonth(pr.createdAbsMonth || settledAbs, B),
+        absMonth: pr.createdAbsMonth || settledAbs,
+        actionTab: 'diplomacy',
+        actionTargetId: pr.id
+      });
+    }
+    var loots = (state.war && Array.isArray(state.war.pendingLootCards)) ? state.war.pendingLootCards : [];
+    for (i = 0; i < loots.length; i += 1) {
+      var lc = loots[i];
+      if (!lc || lc.status !== 'pending') { continue; }
+      items.push({
+        id: 'HL_' + lc.id,
+        rankType: 'CITY_CAPTURED',
+        badge: '結算',
+        scope: 'player',
+        levelLabel: '重大',
+        needsDecision: true,
+        headline: truncateHeadline('破城結算：處置「' + lc.nodeName + '」戰利', c.HEADLINE_MAX_CHARS),
+        detail: '已攻克「' + lc.nodeName + '」，請至軍事分頁擇定「安撫」或「劫掠」處置戰利品。',
+        source: '前線軍報',
+        asOf: { year: lc.year, month: lc.month },
+        absMonth: lc.absMonth,
+        actionTab: 'military',
+        actionTargetId: lc.id
+      });
+    }
+    var wSums = (state.perception && Array.isArray(state.perception.warSummaries)) ? state.perception.warSummaries : [];
+    for (i = wSums.length - 1; i >= 0; i -= 1) {
+      var ws = wSums[i];
+      if (!ws || (settledAbs - (ws.endAbsMonth || 0)) > 2) { continue; }
+      items.push({
+        id: 'HL_' + ws.id,
+        rankType: 'PEACE_SIGNED',
+        badge: '戰報',
+        scope: 'player',
+        levelLabel: '顯著',
+        needsDecision: false,
+        headline: truncateHeadline('戰役總結：與' + ws.enemyName + '國' + ws.endLabel, c.HEADLINE_MAX_CHARS),
+        detail: ws.summaryText,
+        source: '太史戰錄',
+        asOf: { year: ws.endYear, month: ws.endMonth },
+        absMonth: ws.endAbsMonth || settledAbs,
+        actionTab: 'military',
+        actionTargetId: ws.id
+      });
+    }
+
+    var cRumors = (state.perception && Array.isArray(state.perception.coalitionRumors)) ? state.perception.coalitionRumors : [];
+    for (i = cRumors.length - 1; i >= 0; i -= 1) {
+      var cr = cRumors[i];
+      if (!cr || cr.expiresAbsMonth < settledAbs) { continue; }
+      items.push({
+        id: 'HL_' + cr.rumorId,
+        rankType: 'COURT_SIGN_WARNING',
+        badge: '耳目',
+        scope: 'player',
+        levelLabel: '顯著',
+        needsDecision: false,
+        headline: truncateHeadline(cr.headline, c.HEADLINE_MAX_CHARS),
+        detail: cr.summary,
+        source: '外交耳目',
+        asOf: { year: cr.year, month: cr.month },
+        absMonth: cr.absMonth,
+        actionTab: 'diplomacy',
+        actionTargetId: cr.countryAId
       });
     }
 

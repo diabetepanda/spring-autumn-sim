@@ -111,6 +111,20 @@
         recPreview = DR ? DR.enrichRecognizePreview(rawRec, world, state, playerCountryId, cid, c2) : rawRec;
       }
 
+      var peaceTermsOptions = [];
+      if (atWar) {
+        [
+          { label: '單純停戰', cmd: { type: 'PROPOSE_PEACE', targetCountryId: cid, termType: 'WHITE_PEACE' } },
+          { label: '賠款求和', cmd: { type: 'PROPOSE_PEACE', targetCountryId: cid, termType: 'INDEMNITY', direction: 'offer' } },
+          { label: '要求賠款', cmd: { type: 'PROPOSE_PEACE', targetCountryId: cid, termType: 'INDEMNITY', direction: 'demand' } },
+          { label: '割城求和', cmd: { type: 'PROPOSE_PEACE', targetCountryId: cid, termType: 'CEDE_CITY', direction: 'offer' } },
+          { label: '要求割城', cmd: { type: 'PROPOSE_PEACE', targetCountryId: cid, termType: 'CEDE_CITY', direction: 'demand' } }
+        ].forEach(function (ps) {
+          var pp = P.previewStateCommand(world, state, playerCountryId, ps.cmd, B, T, W);
+          peaceTermsOptions.push({ label: ps.label, cmd: ps.cmd, preview: pp });
+        });
+      }
+
       return {
         countryId: cid,
         name: info.name,
@@ -133,6 +147,7 @@
         attitudesToRelevant: attitudes,
         declareWar: P.previewStateCommand(world, state, playerCountryId, { type: 'DECLARE_WAR', targetCountryId: cid }, B, T, W),
         proposePeace: P.previewStateCommand(world, state, playerCountryId, { type: 'PROPOSE_PEACE', targetCountryId: cid }, B, T, W),
+        peaceTermsOptions: peaceTermsOptions,
         proposeAlly: P.previewStateCommand(world, state, playerCountryId, { type: 'PROPOSE_ALLIANCE', targetCountryId: cid }, B, T, W),
         recognizeRebel: recPreview,
         callAllyOptions: (allied && Game.Exp4app && Game.Exp4app._dipCallAlly)
@@ -159,7 +174,13 @@
           id: p.id, kind: p.kind,
           fromCountryId: p.fromCountryId, fromName: U.nameOf(world, state, p.fromCountryId),
           enemyCountryId: p.enemyCountryId || null,
-          enemyName: p.enemyCountryId ? U.nameOf(world, state, p.enemyCountryId) : null
+          enemyName: p.enemyCountryId ? U.nameOf(world, state, p.enemyCountryId) : null,
+          termType: p.termType || null,
+          termSummary: p.termSummary || null,
+          cedeNodeName: p.cedeNodeName || null,
+          indemnityAmount: p.indemnityAmount || 0,
+          truceMonths: p.truceMonths || W.TRUCE_DURATION_MONTHS,
+          remainingMonths: Math.max(1, (p.expireAbsMonth || state.absMonth) - state.absMonth)
         };
       });
 
@@ -199,6 +220,8 @@
           Game.Exp4ap._rel.setDiplomacyEdge(state, playerCid, pr.fromCountryId, 'allied', when + '答應結盟', y, m);
         } else if (pr.kind === 'CALL_ALLY' && cmd.accept && pr.enemyCountryId) {
           Game.Exp4ap._rel.setDiplomacyEdge(state, playerCid, pr.enemyCountryId, 'war', when + '馳援盟友宣戰', y, m);
+        } else if (pr.kind === 'PEACE' && cmd.accept) {
+          Game.Exp4ap._rel.setDiplomacyEdge(state, playerCid, pr.fromCountryId, 'wary', when + '議和停戰', y, m);
         } else if (pr.kind === 'CALL_ALLY' && !cmd.accept) {
           Game.Exp4ap._rel.setDiplomacyEdge(state, playerCid, pr.fromCountryId, 'wary', when + '婉拒盟友求援', y, m);
         }

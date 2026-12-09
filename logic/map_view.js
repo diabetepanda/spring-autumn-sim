@@ -149,6 +149,9 @@
     base.scoutedEnemyArmies = (Game.War && Game.War._scoutWarning)
       ? Game.War._scoutWarning.projectScoutedEnemyArmiesForMap(state, nodeById)
       : [];
+    base.coalitionArmies = (Game.Coalition && Game.Coalition._view)
+      ? Game.Coalition._view.projectCoalitionArmiesForMap(world, state, playerCountryId, nodeById)
+      : [];
 
     // D-041：純由 perception 推導各節點情報可見度（本國＋MAP_VISIBLE_HOPS 跳內＋已知外交／傳報國），零真相讀取
     var maxHops = (Game.Exp4app && Game.Exp4app.DEFAULT_CONST) ? Game.Exp4app.DEFAULT_CONST.MAP_VISIBLE_HOPS : 2;

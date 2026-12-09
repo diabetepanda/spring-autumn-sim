@@ -225,6 +225,8 @@
         arrivedSigns: m.arrivedSigns,
         closeTies: m.closeTies,
         recentActions: m.recentActions || [],
+        rebelRiskEst: m.rebelRiskEst || null,
+        abilityRating: m.abilityRating || null,
         hasSuspicionTag: showSusp,
         tagLine: buildMinisterTagLine(m, edges, c, showSusp),
         firstScreenBio: buildFirstScreenBio(m, fObj, c),

@@ -23,6 +23,8 @@
   Game.Directive = Game.Directive || {};
   Game.Exp4ap = Game.Exp4ap || {};
   Game.Exp4app = Game.Exp4app || {};
+  Game.Exp4b15c = Game.Exp4b15c || {};
+  Game.Coalition = Game.Coalition || {};
   Game.MapPlates = Game.MapPlates || {};
   Game.AIClient = Game.AIClient || {};
   Game.Session = Game.Session || {};

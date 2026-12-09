@@ -35,7 +35,13 @@
     // 結束涉及該國的戰爭、盟約、和約與待回應提議
     for (i = 0; i < state.war.wars.length; i += 1) {
       var w = state.war.wars[i];
-      if (w.active && (w.sideA === cid || w.sideB === cid)) { w.active = false; w.endAbsMonth = ctx.settledAbsMonth; }
+      if (w.active && (w.sideA === cid || w.sideB === cid)) {
+        w.active = false;
+        w.endAbsMonth = ctx.settledAbsMonth;
+        if (Game.Exp4b15c && Game.Exp4b15c._warLoot && Game.Exp4b15c._warLoot.finalizeWarSummary) {
+          Game.Exp4b15c._warLoot.finalizeWarSummary(ctx, w, 'eliminated', u().nameOf(ctx.world, state, cid) + '國滅亡');
+        }
+      }
     }
     for (i = 0; i < state.alliances.length; i += 1) {
       var al = state.alliances[i];
@@ -56,7 +62,7 @@
   /**
    * 執行節點陷落：更新歸屬、轉移城池經濟、處理國都遷都或滅國，並發出 CITY_CAPTURED / COUNTRY_ELIMINATED 事件
    */
-  function captureNode(ctx, nodeId, attackerCid, W) {
+  function captureNode(ctx, nodeId, attackerCid, W, extraOpts) {
     var U = u();
     var Ec = ec();
     var state = ctx.state;
@@ -69,6 +75,12 @@
     var isOldMinor = U.isMinor(world, oldOwner);
     var oldName = U.nameOf(world, state, oldOwner);
     var atkName = U.nameOf(world, state, attackerCid);
+    var preGarrison = (extraOpts && typeof extraOpts.preGarrison === 'number')
+      ? extraOpts.preGarrison
+      : U.garrisonAt(world, state, nodeId, W);
+    var preNe = state.war.nodeEconomy ? state.war.nodeEconomy[nodeId] : null;
+    var prePop = preNe ? preNe.pop : 0;
+    var preFoodYield = preNe ? preNe.foodYield : 0;
 
     // 1. 變更歸屬、城防受損、清舊圍城與封地
     state.nodeOwners[nodeId] = attackerCid;
@@ -94,6 +106,18 @@
       var mGain = Math.min(100 - atkCd.morale, W.CONQUEST_MORALE_GAIN);
       atkCd.morale += mGain;
       Ec.recordLedger(state, attackerCid, ctx.playerCountryId, 'morale', mGain, '攻克城邑軍心大振');
+    }
+
+    var lootResult = null;
+    if (Game.Exp4b15c && Game.Exp4b15c._warLoot && Game.Exp4b15c._warLoot.onCityCapturedLoot) {
+      lootResult = Game.Exp4b15c._warLoot.onCityCapturedLoot(ctx, {
+        nodeId: nodeId, attackerCid: attackerCid, oldOwner: oldOwner,
+        wasCapital: wasCapital, wasGate: wasGate, isOldMinor: isOldMinor,
+        nodePop: prePop, nodeFoodYield: preFoodYield, preGarrison: preGarrison
+      }, W);
+    }
+    if (Game.Coalition && Game.Coalition._engine && Game.Coalition._engine.onCityCapturedByCoalition) {
+      Game.Coalition._engine.onCityCapturedByCoalition(ctx, nodeId, attackerCid, oldOwner, W);
     }
 
     var relocatedCapitalId = null;
@@ -202,7 +226,7 @@
       });
     }
 
-    return { event: capEv, wasCapital: wasCapital, relocatedCapitalId: relocatedCapitalId, eliminated: eliminated };
+    return { event: capEv, wasCapital: wasCapital, relocatedCapitalId: relocatedCapitalId, eliminated: eliminated, lootResult: lootResult };
   }
 
   Game.War._conquest = {

@@ -254,6 +254,13 @@ S3_TARGETS=(
   "$LOGIC_DIR/assault_estimate.js"
   "$LOGIC_DIR/assault_general_eval.js"
   "$LOGIC_DIR/assault_recommend.js"
+  "$LOGIC_DIR/exp4b15c_const.js"
+  "$LOGIC_DIR/diplomacy_peace.js"
+  "$LOGIC_DIR/war_loot_report.js"
+  "$LOGIC_DIR/court_rebel_est.js"
+  "$LOGIC_DIR/coalition_const.js"
+  "$LOGIC_DIR/coalition_engine.js"
+  "$LOGIC_DIR/coalition_view.js"
   "$LOGIC_DIR/session_4app.js"
 )
 for f in "${S3_TARGETS[@]}"; do

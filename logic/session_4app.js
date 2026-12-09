@@ -58,4 +58,15 @@
   Game.Session.estimateAssault = function (params) {
     return Game.Session.previewCommand('assault_estimate', params || {});
   };
+
+  Game.Session.getCoalitionView = function () {
+    var ops = Game.Session.getStateOpsView ? Game.Session.getStateOpsView() : null;
+    return ops && ops.coalitionView ? ops.coalitionView : null;
+  };
+
+  Game.Session.estimateCoalitionInvite = function (inviteeId, targetId, hasAssignedCity) {
+    return Game.Session.previewCommand('coalition_invite', {
+      inviteeId: inviteeId, targetId: targetId, hasAssignedCity: Boolean(hasAssignedCity)
+    });
+  };
 })(window.Game);

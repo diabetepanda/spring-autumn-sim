@@ -77,11 +77,14 @@
       if (cd.publicOrder < 55) { tryDom({ type: 'RELIEF', mode: 'treasury' }); }
       else { tryDom({ type: 'ENCOURAGE_FARM' }); }
       if (cd.treasury < 60 && cd.publicOrder >= 55) { tryDom({ type: 'TAX' }); }
-      // 休養期求和脫戰
+      // 休養期求和脫戰（C-1：對象是玩家時建立 pending 提議，AI 間維持原流程與機率）
       var rWars = u.warsOf(state, cid);
       if (rWars.length > 0 && ctx.settledAbsMonth - rWars[0].startAbsMonth >= 6) {
         var foe = rWars[0].sideA === cid ? rWars[0].sideB : rWars[0].sideA;
-        var pEv = Dip.evalDiplomacy(world, state, cid, { type: 'PROPOSE_PEACE', targetCountryId: foe }, ctx.B, ctx.T, W);
+        var rCmd = (foe === ctx.playerCountryId && Game.Exp4b15c && Game.Exp4b15c._peace)
+          ? Game.Exp4b15c._peace.buildAiPeaceCmdToPlayer(world, state, cid, foe)
+          : { type: 'PROPOSE_PEACE', targetCountryId: foe };
+        var pEv = Dip.evalDiplomacy(world, state, cid, rCmd, ctx.B, ctx.T, W);
         if (pEv.ok) { pEv.apply(ctx); }
       }
       return;
@@ -110,9 +113,12 @@
           var cEv = Dip.evalDiplomacy(world, state, cid, { type: 'CALL_ALLY', targetCountryId: allies[0], enemyCountryId: enemy }, ctx.B, ctx.T, W);
           if (cEv.ok) { cEv.apply(ctx); }
         }
-        // 久戰則求和
+        // 久戰則求和（C-1：對象是玩家時建立 pending 提議，AI 間維持原流程與機率）
         if (ctx.settledAbsMonth - w0.startAbsMonth >= W.WAR_FATIGUE_PEACE_MONTHS) {
-          var dp = Dip.evalDiplomacy(world, state, cid, { type: 'PROPOSE_PEACE', targetCountryId: enemy }, ctx.B, ctx.T, W);
+          var dCmd = (enemy === ctx.playerCountryId && Game.Exp4b15c && Game.Exp4b15c._peace)
+            ? Game.Exp4b15c._peace.buildAiPeaceCmdToPlayer(world, state, cid, enemy)
+            : { type: 'PROPOSE_PEACE', targetCountryId: enemy };
+          var dp = Dip.evalDiplomacy(world, state, cid, dCmd, ctx.B, ctx.T, W);
           if (dp.ok) { dp.apply(ctx); }
         }
       }

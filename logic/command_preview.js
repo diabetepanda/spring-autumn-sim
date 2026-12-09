@@ -64,6 +64,9 @@
 
     if (cmd.type === 'REWARD') {
       if (!m || m.status !== 'active') { return { ok: false, code: 'INVALID_TARGET', message: '指定大臣不在職。', changes: [], risks: [], effectMonths: 0 }; }
+      var rpR = (Game.Exp4b15c && Game.Exp4b15c._rebelEst)
+        ? Game.Exp4b15c._rebelEst.previewRebelAndLoyaltyChange(world, state, cid, m, cmd, CT)
+        : null;
       if (cmd.mode === 'fief') {
         changes.push({ label: m.name + '封地數', before: String(m.fiefNodeIds.length), after: String(m.fiefNodeIds.length + 1), direction: 'up' });
         risks.push('加封城邑將擴大其封地規模，可能引發「封邑漸廣」徵兆。');
@@ -71,7 +74,11 @@
         changes.push({ label: m.name + '恩賞安撫', before: '常態', after: '獲賜安撫', direction: 'up' });
         risks.push('頻繁厚賞可能助長臣下氣勢。');
       }
-      return { ok: true, code: 'OK', message: '預計賞賜' + m.name, changes: changes, risks: risks, effectMonths: 0 };
+      if (rpR) {
+        changes.push({ label: m.name + '忠誠變化', before: '現行', after: rpR.loyaltyChangeText, direction: 'up' });
+        changes.push({ label: m.name + '叛心估計', before: rpR.rebelBefore.text, after: rpR.rebelAfterText + '（' + rpR.rebelTrendLabel + '）', direction: rpR.rebelDirection });
+      }
+      return { ok: true, code: 'OK', message: '預計賞賜' + m.name + (rpR ? ('（叛心估計 ' + rpR.rebelBefore.text + ' → ' + rpR.rebelAfterText + '）') : ''), changes: changes, risks: risks, effectMonths: 0, rebelPreview: rpR };
     }
 
     if (cmd.type === 'STRIP_POWER') {
@@ -80,9 +87,16 @@
         return { ok: false, code: 'COUP_LOCKED', message: m.name + '方才逼宮專權，數月內無法削權。', changes: [], risks: [], effectMonths: 0 };
       }
       var sAfter = Math.max(0, m.troopShare + CT.CMD_STRIP_TROOPS_DELTA);
+      var rpS = (Game.Exp4b15c && Game.Exp4b15c._rebelEst)
+        ? Game.Exp4b15c._rebelEst.previewRebelAndLoyaltyChange(world, state, cid, m, cmd, CT)
+        : null;
       changes.push({ label: m.name + '帳面兵權', before: m.troopShare + '%', after: sAfter + '%', direction: sAfter < m.troopShare ? 'down' : 'flat' });
+      if (rpS) {
+        changes.push({ label: m.name + '忠誠變化', before: '現行', after: rpS.loyaltyChangeText, direction: 'down' });
+        changes.push({ label: m.name + '叛心估計', before: rpS.rebelBefore.text, after: rpS.rebelAfterText + '（' + rpS.rebelTrendLabel + '）', direction: rpS.rebelDirection });
+      }
       risks.push('削權將明顯增加該臣怨望，須留意朝堂異動。');
-      return { ok: true, code: 'OK', message: '削減' + m.name + '兵權 ' + m.troopShare + '% → ' + sAfter + '%', changes: changes, risks: risks, effectMonths: 0 };
+      return { ok: true, code: 'OK', message: '削減' + m.name + '兵權 ' + m.troopShare + '% → ' + sAfter + '%', changes: changes, risks: risks, effectMonths: 0, rebelPreview: rpS };
     }
 
     if (cmd.type === 'PUNISH') {
@@ -90,9 +104,16 @@
       if (m.coupLockUntilAbsMonth !== null && state.absMonth < m.coupLockUntilAbsMonth) {
         return { ok: false, code: 'COUP_LOCKED', message: m.name + '方才逼宮專權，數月內無法處罰。', changes: [], risks: [], effectMonths: 0 };
       }
+      var rpP = (Game.Exp4b15c && Game.Exp4b15c._rebelEst)
+        ? Game.Exp4b15c._rebelEst.previewRebelAndLoyaltyChange(world, state, cid, m, cmd, CT)
+        : null;
       changes.push({ label: m.name + '處分', before: '在職', after: cmd.includeClan ? '受罰並波及宗族' : '受罰貶斥', direction: 'down' });
+      if (rpP) {
+        changes.push({ label: m.name + '忠誠變化', before: '現行', after: rpP.loyaltyChangeText, direction: 'down' });
+        changes.push({ label: m.name + '叛心估計', before: rpP.rebelBefore.text, after: rpP.rebelAfterText + '（' + rpP.rebelTrendLabel + '）', direction: rpP.rebelDirection });
+      }
       risks.push('處罰大臣將引發強烈怨望；若波及宗族，同氏諸臣皆可能生怨。');
-      return { ok: true, code: 'OK', message: '處罰' + m.name, changes: changes, risks: risks, effectMonths: 0 };
+      return { ok: true, code: 'OK', message: '處罰' + m.name + (rpP ? ('（叛心估計 ' + rpP.rebelBefore.text + ' → ' + rpP.rebelAfterText + '）') : ''), changes: changes, risks: risks, effectMonths: 0, rebelPreview: rpP };
     }
 
     if (cmd.type === 'DISMISS') {
@@ -194,6 +215,14 @@
         changes.push({ label: '軍隊狀態', before: '行軍／待機', after: '就地駐守', direction: 'flat' });
       }
       return { ok: true, code: 'OK', message: ev.preview, changes: changes, risks: risks, effectMonths: effM, routes: ev.routes || null };
+    }
+
+    if (cmd.type === 'RESOLVE_BATTLE_LOOT' && Game.Exp4b15c && Game.Exp4b15c._warLoot) {
+      ev = Game.Exp4b15c._warLoot.evalResolveBattleLoot(world, state, cid, cmd, T, W);
+      if (!ev.ok) { return { ok: false, code: ev.code, message: ev.message, changes: [], risks: [], effectMonths: 0 }; }
+      changes.push({ label: '戰後處置', before: '待決', after: ev.preview, direction: cmd.mode === 'plunder' ? 'down' : 'up' });
+      if (cmd.mode === 'plunder') { risks.push('劫掠所得較豐，但會使民心與新佔城池治安／戶口明顯下降。'); }
+      return { ok: true, code: 'OK', message: ev.preview, changes: changes, risks: risks, effectMonths: 0 };
     }
 
     ev = Game.Diplomacy.evalDiplomacy(world, state, cid, cmd, B, T, W);

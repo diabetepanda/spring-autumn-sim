@@ -104,6 +104,9 @@
     }
 
     if (cmd.type === 'PROPOSE_PEACE') {
+      if (Game.Exp4b15c && Game.Exp4b15c._peace) {
+        return Game.Exp4b15c._peace.evalProposePeace(world, state, cid, cmd, B, T, W);
+      }
       var war = tid ? u.activeWar(state, cid, tid) : null;
       if (!war) { return { ok: false, code: 'NOT_AT_WAR', message: '雙方並未交戰，無須求和。' }; }
       var pProb = computePeaceAcceptProb(world, state, cid, tid, war, W);
@@ -112,27 +115,11 @@
         preview: '向' + u.nameOf(world, state, tid) + '國求和（預估對方接受率約 ' + Math.round(pProb * 100) + '%；成約則停戰 ' + W.TRUCE_DURATION_MONTHS + ' 月）',
         apply: function (ctx) {
           var rng = ctx.rootRng.fork('peace:' + ctx.settledAbsMonth + ':' + cid + ':' + tid);
-          if (!rng.bool(pProb)) {
-            return u.nameOf(world, state, tid) + '國拒絕求和。';
-          }
+          if (!rng.bool(pProb)) { return u.nameOf(world, state, tid) + '國拒絕求和。'; }
           war.active = false;
           war.endAbsMonth = ctx.settledAbsMonth;
-          var expAbs = ctx.settledAbsMonth + W.TRUCE_DURATION_MONTHS;
-          state.war.truces.push({ id: 'TR_' + state.war.nextSeq.prop, countryA: cid, countryB: tid, startAbsMonth: ctx.settledAbsMonth, expireAbsMonth: expAbs, active: true });
+          state.war.truces.push({ id: 'TR_' + state.war.nextSeq.prop, countryA: cid, countryB: tid, startAbsMonth: ctx.settledAbsMonth, expireAbsMonth: ctx.settledAbsMonth + W.TRUCE_DURATION_MONTHS, active: true });
           state.war.nextSeq.prop += 1;
-          // 雙方於對方境內之軍隊改為回師
-          state.war.armies.forEach(function (a) {
-            if ((a.ownerCountryId === cid && state.nodeOwners[a.nodeId] === tid) || (a.ownerCountryId === tid && state.nodeOwners[a.nodeId] === cid)) {
-              Game.War._armyRecall.setArmyReturning(world, state, a, ctx.settledMonth, B, T, W);
-            }
-          });
-          var invP = cid === ctx.playerCountryId || tid === ctx.playerCountryId;
-          u.makeEvent(ctx, {
-            type: T.EVENT_TYPES.PEACE_SIGNED,
-            year: ctx.settledYear, month: ctx.settledMonth, absMonth: ctx.settledAbsMonth,
-            countryId: cid, secondaryCountryId: tid, severity: invP ? 2 : 1,
-            cause: ['雙方議和停戰'], truthData: { warId: war.id, truceMonths: W.TRUCE_DURATION_MONTHS }
-          });
           return '已與' + u.nameOf(world, state, tid) + '國簽訂和約，停戰 ' + W.TRUCE_DURATION_MONTHS + ' 月。';
         }
       };
@@ -181,10 +168,14 @@
       var pr = state.war.proposals.filter(function (p) { return p.id === cmd.proposalId && p.toCountryId === cid && p.status === 'pending'; })[0];
       if (!pr) { return { ok: false, code: 'NO_PROPOSAL', message: '找不到待回應之外交提議。' }; }
       var accept = Boolean(cmd.accept);
+      var kindLbl = pr.kind === 'CALL_ALLY' ? '求援' : (pr.kind === 'PEACE' ? ('求和（' + (pr.termSummary || '單純停戰') + '）') : '結盟提議');
       return {
         ok: true, code: 'OK',
-        preview: (accept ? '答應' : '婉拒') + u.nameOf(world, state, pr.fromCountryId) + '國之' + (pr.kind === 'CALL_ALLY' ? '求援' : '結盟提議'),
+        preview: (accept ? '答應' : '婉拒') + u.nameOf(world, state, pr.fromCountryId) + '國之' + kindLbl,
         apply: function (ctx) {
+          if (pr.kind === 'PEACE' && Game.Exp4b15c && Game.Exp4b15c._peace) {
+            return Game.Exp4b15c._peace.respondPeaceProposal(ctx, pr, cid, accept, B, T, W);
+          }
           pr.status = accept ? 'accepted' : 'rejected';
           if (pr.kind === 'ALLIANCE' && accept) {
             var expAbs = ctx.settledAbsMonth + W.NEW_ALLIANCE_TERM_MONTHS;
@@ -280,6 +271,10 @@
           return '已正式承認' + dynC.name + '國。';
         }
       };
+    }
+
+    if (cmd.type === 'PROPOSE_COALITION' && Game.Coalition && Game.Coalition._engine) {
+      return Game.Coalition._engine.evalProposeCoalition(world, state, cid, cmd, B, T, W);
     }
 
     return { ok: false, code: 'UNKNOWN_CMD', message: '不支援的外交命令。' };

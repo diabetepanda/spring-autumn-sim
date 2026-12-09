@@ -1,0 +1,104 @@
+/**
+ * logic/coalition_const.js
+ * 4B-3 合縱外交（D-062～D-064）專用常數表（Game.Coalition.DEFAULT_CONST）。
+ * 純資料、深凍結；嚴禁使用非決定性來源或接觸 DOM。
+ */
+(function (Game) {
+  'use strict';
+
+  function deepFreeze(obj) {
+    if (obj === null || typeof obj !== 'object') { return obj; }
+    var ks = Object.keys(obj);
+    var i;
+    for (i = 0; i < ks.length; i += 1) { deepFreeze(obj[ks[i]]); }
+    return Object.freeze(obj);
+  }
+
+  var DEFAULT_CONST = {
+    // 1. H-1 玩家發起合縱與加盟接受率常數
+    COALITION_MIN_INVITEES: 1,
+    COALITION_MAX_INVITEES: 3,
+    COALITION_ACCEPT_BASE: 0.28,
+    COALITION_ACCEPT_REL_MOD: {
+      allied: 0.26,
+      friendly: 0.14,
+      unknown: 0.0,
+      wary: -0.14,
+      hostile: -0.32,
+      war: -0.50
+    },
+    COALITION_ACCEPT_TARGET_FEUD_BONUS: 0.24,
+    COALITION_ACCEPT_TARGET_WAR_BONUS: 0.18,
+    COALITION_ACCEPT_POWER_WEIGHT: 0.14,
+    COALITION_ACCEPT_ASSIGNED_CITY_BONUS: 0.12,
+    COALITION_ACCEPT_CREDIT_WEIGHT: 0.25,
+    COALITION_ACCEPT_PERSONALITY_MOD: {
+      雄猜好戰: 0.10,
+      老成持重: -0.04,
+      深沉多謀: 0.12,
+      剛愎自用: -0.10,
+      仁厚守禮: 0.04,
+      陰鷙善斷: 0.08
+    },
+    COALITION_ACCEPT_MIN: 0.05,
+    COALITION_ACCEPT_MAX: 0.90,
+    COALITION_PLAYER_COOLDOWN_MONTHS: 12,
+    COALITION_PARTITION_MODES: ['KEEP_CAPTURED', 'ASSIGNED'],
+    COALITION_PARTITION_LABELS: {
+      KEEP_CAPTURED: '各取所下之城',
+      ASSIGNED: '指定城池分屬'
+    },
+
+    // 2. H-2 盟軍限期實質出兵常數
+    COALITION_DISPATCH_DEADLINE_MONTHS: 4,
+    COALITION_DISPATCH_MIN_HOME_RATIO: 0.30,
+    COALITION_DISPATCH_SEND_RATIO: 0.45,
+    COALITION_MAX_DURATION_MONTHS: 36,
+    COALITION_HISTORY_LOG_MAX: 8,
+
+    // 3. H-3 背約與嫌隙常數（受性格影響）
+    COALITION_DELAY_BASE_PROB: 0.12,
+    COALITION_SEPARATE_PEACE_MIN_MONTHS: 6,
+    COALITION_SEPARATE_PEACE_BASE_PROB: 0.07,
+    COALITION_SEPARATE_PEACE_FAMINE_BONUS: 0.12,
+    COALITION_SEPARATE_PEACE_WEAK_BONUS: 0.10,
+    COALITION_SEPARATE_PEACE_TRUCE_MONTHS: 12,
+    COALITION_BREAK_PARTITION_BASE_PROB: 0.18,
+    COALITION_BETRAY_CREDIT_PENALTY: 12,
+    COALITION_DELAY_CREDIT_PENALTY: 5,
+    COALITION_BETRAY_PERSONALITY_MOD: {
+      雄猜好戰: 0.04,
+      老成持重: -0.06,
+      深沉多謀: 0.06,
+      剛愎自用: 0.08,
+      仁厚守禮: -0.10,
+      陰鷙善斷: 0.12
+    },
+
+    // 4. H-4 / H-5 AI 合縱條件與頻率上限（防每局被圍毆並守住錨點）
+    COALITION_MIN_START_ABS_MONTH: 18,
+    COALITION_MAX_ACTIVE_GLOBAL: 2,
+    COALITION_AI_CHECK_INTERVAL_MONTHS: 6,
+    COALITION_GLOBAL_COOLDOWN_MONTHS: 36,
+    COALITION_AI_MAX_PER_DECADE: 2,
+    COALITION_ANTI_PLAYER_MIN_CITY_SHARE: 0.08,
+    COALITION_ANTI_PLAYER_MIN_CITIES: 7,
+    COALITION_ANTI_PLAYER_TROOP_RATIO: 1.45,
+    COALITION_ANTI_PLAYER_COOLDOWN_MONTHS: 48,
+    COALITION_ANTI_PLAYER_MAX_PER_GAME: 2,
+    COALITION_AI_TARGET_MIN_CITY_SHARE: 0.08,
+    COALITION_AI_TARGET_MIN_CITIES: 7,
+    COALITION_AI_TARGET_TROOP_RATIO: 1.45,
+    COALITION_AI_FORM_BASE_PROB: 0.22,
+    COALITION_PLOT_LEAD_MONTHS: 3,
+
+    // 5. H-4 合縱耳目傳聞常數（純感知、不讀真相）
+    COALITION_RUMOR_COOLDOWN_MONTHS: 6,
+    COALITION_RUMOR_TTL_MONTHS: 6,
+    COALITION_RUMOR_MAX_KEEP: 4,
+    COALITION_RUMOR_BASE_PROB: 0.35,
+    COALITION_RUMOR_MIN_PLAYER_CITIES: 3
+  };
+
+  Game.Coalition.DEFAULT_CONST = deepFreeze(DEFAULT_CONST);
+})(window.Game);

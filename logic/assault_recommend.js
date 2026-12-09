@@ -160,11 +160,10 @@
     return out;
   }
 
-  /** 推薦估計勝算最高的前 3 位可派武將（純公開資訊與提醒） */
-  function recommendGenerals(world, state, playerCid, params, opts) {
+  /** 依 C-4 出征適任分排序並分區（前三名只放無重大異動且未過老者；其餘不建議另列） */
+  function evaluateAllGeneralsForTarget(world, state, playerCid, params, opts) {
     var W = (opts && opts.W) || Game.War.DEFAULT_CONST;
     var c2 = (opts && opts.EC2) || Game.Exp4app.DEFAULT_CONST;
-    var tol = typeof c2.ESTIMATE_TIE_TOLERANCE === 'number' ? c2.ESTIMATE_TIE_TOLERANCE : 0.03;
     var pMap = (opts && opts.perceivedMap) || Game.Court._mapView.buildPerceivedMapView(world, state, playerCid);
     var runOpts = { B: (opts && opts.B), T: (opts && opts.T), W: W, EC2: c2, perceivedMap: pMap };
     var avail = Core().listAvailablePublicGenerals(state, playerCid);
@@ -180,15 +179,31 @@
       }, runOpts);
       var ev = evalGeneralPublic(world, state, playerCid, pm, est, suspMap, c2, W);
       return {
-        ministerId: pm.id, name: pm.name, title: pm.title, publicImage: pm.publicImage,
+        ministerId: pm.id, name: pm.name, title: pm.title, age: pm.age, publicImage: pm.publicImage,
         assignedTroopPct: pm.assignedTroopPct, estimatedMonths: est.estimatedMonths,
         winProb: est.winProb, winLow: est.winLow, winHigh: est.winHigh,
         winRangeText: est.winRangeText, warnings: ev.warnings,
         hasSuspicionWarning: ev.hasSuspicionWarning,
-        pros: ev.pros, cons: ev.cons, reasonSummary: ev.reasonSummary
+        pros: ev.pros, cons: ev.cons, reasonSummary: ev.reasonSummary,
+        suitabilityScore: ev.suitabilityScore,
+        suitabilityUnitLabel: ev.suitabilityUnitLabel,
+        suitabilityTerrain: ev.suitabilityTerrain,
+        suitabilityFactors: ev.suitabilityFactors || [],
+        notRecommended: Boolean(ev.notRecommended),
+        notRecommendedReasons: ev.notRecommendedReasons || []
       };
     });
-    return sortGeneralsWithTieRule(list, tol).slice(0, c2.ESTIMATE_TOP_GENERALS_COUNT || 3);
+    if (Game.Exp4app && Game.Exp4app._generalEval && Game.Exp4app._generalEval.partitionAndSortGenerals) {
+      return Game.Exp4app._generalEval.partitionAndSortGenerals(list, c2.ESTIMATE_TOP_GENERALS_COUNT || 3);
+    }
+    var tol = typeof c2.ESTIMATE_TIE_TOLERANCE === 'number' ? c2.ESTIMATE_TIE_TOLERANCE : 0.03;
+    var sorted = sortGeneralsWithTieRule(list, tol);
+    return { recommended: sorted.slice(0, c2.ESTIMATE_TOP_GENERALS_COUNT || 3), notRecommended: [], allSorted: sorted };
+  }
+
+  /** 推薦出征適任分最高的前 3 位無重大異動／未過老武將（純公開資訊與提醒） */
+  function recommendGenerals(world, state, playerCid, params, opts) {
+    return evaluateAllGeneralsForTarget(world, state, playerCid, params, opts).recommended;
   }
 
   /** 軍事面板與點地圖小窗共用之唯一推薦入口（同目標、同建議兵力、同第一名） */
@@ -214,18 +229,22 @@
       targetNodeId: targetNodeId, generalMinisterId: leadGenId, routeIndex: rIdx
     }, runOpts);
     var evalTroops = troopAdvice.recommendedCount || Math.max(W.MIN_DISPATCH_TROOPS, maxSend);
-    var recommendedGenerals = recommendGenerals(world, state, playerCid, {
+    var partitioned = evaluateAllGeneralsForTarget(world, state, playerCid, {
       targetNodeId: targetNodeId, dispatchCount: evalTroops, routeIndex: rIdx
     }, runOpts);
+    var recommendedGenerals = partitioned.recommended;
+    var notRecommendedGenerals = partitioned.notRecommended;
 
     var probs = recommendedGenerals.map(function (g) { return g.winProb; }).filter(function (v) { return typeof v === 'number'; });
     var top3Tied = recommendedGenerals.length >= 2 && probs.length === recommendedGenerals.length &&
-      (Math.max.apply(null, probs) - Math.min.apply(null, probs)) < tol;
+      (Math.max.apply(null, probs) - Math.min.apply(null, probs)) < tol &&
+      recommendedGenerals[0].assignedTroopPct <= recommendedGenerals[1].assignedTroopPct;
     var generalsTieNote = top3Tied ? '三將勝算相當，優先推薦兵權較低者' : '';
 
     return {
       troopAdvice: troopAdvice,
       recommendedGenerals: recommendedGenerals,
+      notRecommendedGenerals: notRecommendedGenerals,
       evalTroops: evalTroops,
       top3Tied: top3Tied,
       generalsTieNote: generalsTieNote
@@ -249,6 +268,7 @@
       estimate: currentEst,
       troopAdvice: unified.troopAdvice,
       recommendedGenerals: unified.recommendedGenerals,
+      notRecommendedGenerals: unified.notRecommendedGenerals || [],
       top3Tied: unified.top3Tied,
       generalsTieNote: unified.generalsTieNote
     };
@@ -326,6 +346,7 @@
     estimateAssault: function (w, s, p, params, opts) { return Core().estimateAssault(w, s, p, params, opts); },
     recommendTroops: recommendTroops,
     recommendGenerals: recommendGenerals,
+    evaluateAllGeneralsForTarget: evaluateAllGeneralsForTarget,
     computeUnifiedRecommendation: computeUnifiedRecommendation,
     buildAssaultAdvice: buildAssaultAdvice,
     buildNodeAssaultPopup: buildNodeAssaultPopup,

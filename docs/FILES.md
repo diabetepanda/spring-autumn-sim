@@ -79,8 +79,16 @@
 | `logic/event_rank.js` | D-035 本月要事純函式排序（Top 3 置頂）與標題 ≤ 24 中文字產生器 |
 | `logic/character_tags.js` | D-036 四公開派系指派、Top 6 重臣排序、一行純認知標籤與首屏 ≤ 80 字簡介 |
 | `logic/relations_graph.js` | D-036 朝廷／列國認知關係維護與 SVG 圖資料／座標產生器（零 DOM） |
-| `logic/turn_engine_helpers.js` | 從 `turn_engine.js` 拆出之結構共享複製與 4A 歷史修剪輔助 |
-| `logic/turn_engine.js` | 動態狀態初始化、結構共享加速與單月結算主流程（含 4A+ 奏章與認知關係步進） |
+| `logic/turn_engine_helpers.js` | 從 `turn_engine.js` 拆出之開局初始化、結構共享複製、4A/4B 戰爭外交月步進與歷史修剪輔助（D-056） |
+| `logic/turn_engine.js` | 單月結算主流程（含 4A+ 奏章、認知關係、4B-1.5 C 與 4B-3 合縱步進） |
+| `logic/exp4b15c_const.js` | 4B-1.5 C 回合專用常數表（附條件和談、戰利品倍率、適任分權重、叛心區間參數；深凍結） |
+| `logic/diplomacy_peace.js` | D-057／D-058 AI 對玩家求和待覆提議、雙向附條件和談（停戰／割城／賠款）與條款執行 |
+| `logic/war_loot_report.js` | D-059 破城戰利品計算、玩家安撫／劫掠結算卡、AI 固定預設與戰役戰報總結 |
+| `logic/court_rebel_est.js` | D-061 官員叛心估計區間（`rng.fork` 偏移必含真值且耳目收窄）、能力評等與賞罰預覽 |
+| `logic/coalition_const.js` | 4B-3 合縱外交專用常數表（加盟率、出兵期限、背約機率與性格修正、AI 頻率上限與傳聞參數；深凍結） |
+| `logic/coalition_engine.js` | D-062／D-063 合縱核心引擎上篇（狀態補齊、真值加盟率、發起與分城履約／違約） |
+| `logic/coalition_step.js` | D-062～D-064 合縱月度步進下篇（盟軍限期實質出兵、拖延與私下議和、AI 合縱伐玩家與伐強邦） |
+| `logic/coalition_view.js` | D-062／D-064 純感知合縱邀請估計、聯軍進度視圖、地圖盟軍投影與合縱耳目傳聞（零真相讀取） |
 | `logic/session_helpers.js` | `Game.Session` 存檔組裝、玩家認知檢視表、動態國家列表與讀檔驗證輔助 |
 | `logic/session_turn.js` | 從 `session.js` 拆出之單月原子推進、快轉迴圈與寫檔前 full 驗證提交 |
 | `logic/session_court.js` | `Game.Session` 第三階段朝廷公開查詢與朝廷命令原子執行（附 D-034 回執） |
@@ -172,6 +180,8 @@
 | `ui/panel_diplomacy_cards.js` | D-040 / D-043 外交國家資訊卡 UI（含叛變出處與遠方國家一行精簡卡） |
 | `ui/panel_assault_advisor.js` | D-042 軍事面板勝算估計／推薦武將與點地圖敵城出兵小窗 UI |
 | `ui/panel_court_situation.js` | D-047 朝堂局勢摘要與彈劾／舉報卡純繪製 |
+| `ui/panel_war_settlement.js` | D-059 破城戰後結算卡（安撫／劫掠）與戰役戰報總結 UI |
+| `ui/panel_coalition.js` | D-062～D-064 合縱發起表單（含純感知預估與分城指定）、聯軍進度與合縱耳目傳聞 UI |
 | `ui/experience_4app.css` | 4A++ / 4A+++ 專用樣式表（零動畫、1280×800 一屏、大地圖朝廷卡防截斷） |
 | `logic/assault_intel.js` | D-042 玩家認知城防與守軍情報初始化與月度刷新（零真相鍵） |
 | `logic/assault_sim.js` | 從 `assault_estimate.js` 拆出之單次攻城／野戰模擬與公開資訊武將分布抽樣 |
@@ -193,6 +203,10 @@
 | `tests/test_phase4b15_round_a.js` | 4B-1.5 A 回合測試 62～65（回師卡死回歸、輾轉歸國與讀檔修復、在外軍隊真月數與地圖標籤、攻城半損停下） |
 | `tests/test_phase4b15_round_b.js` | 4B-1.5 B 回合測試 66～69（國情總覽掛回、異動一致與公開選將理由、約盟共伐純感知預覽、斥候來犯預警與地圖繪製） |
 | `tests/tests_runner_4b15.js` | 測試 62～69 串接（不改既有測試判定） |
+| `tests/test_phase4b15_round_c.js` | 4B-1.5 C 回合測試 70～72（AI 求和不代決、附條件和談、戰利品與安撫／劫掠） |
+| `tests/test_phase4b15_round_c_b.js` | 4B-1.5 C 回合測試 73～75（選將適任分與真相隔離、叛心區間與賞罰預覽、戰役戰報與舊存檔） |
+| `tests/test_phase4b3_coalition.js` | 4B-3 合縱外交測試 76～79（玩家合縱與預覽隔離、盟軍出兵與地圖進度、背約嫌隙、AI 頻率上限與傳聞隔離） |
+| `tests/tests_runner_4b15c_4b3.js` | 測試 70～79 串接（不改既有測試判定） |
 | `tests/node_run.js` | Node 無頭執行既有測試頁的輔助（需本機 jsdom；不改測試判定） |
 | `tests/tests_runner_phase4a.js` | 測試 29～44 串接與報表渲染器 |
 | `tests/headless_boot.js` | JavaScriptCore 無頭邏輯層載入器（終端機驗證輔助） |
@@ -211,3 +225,4 @@
 | `docs/DECISIONS.md` | **由主設計維護**（設計決定紀錄，實作者不可自行修改） |
 | `docs/DATA_FORMAT.md` | 由 Antigravity 依實際程式碼撰寫、主設計（Grok）審查 |
 | `docs/FILES.md` | 由 Antigravity 撰寫並隨各階段檔案增減同步更新 |
+| `docs/PLAN_4B15C_4B3.md` | 4B-1.5 C 回合與 4B-3 合縱外交合併實作計畫書 |

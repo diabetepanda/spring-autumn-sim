@@ -95,6 +95,10 @@
     if (scope === 'assault_estimate' && Game.Exp4app && Game.Exp4app._assault) {
       return clone(Game.Exp4app._assault.estimateAssault(world, dynState, cid, cmd || {}));
     }
+    if (scope === 'coalition_invite' && Game.Coalition && Game.Coalition._view) {
+      var ci = cmd || {};
+      return clone(Game.Coalition._view.estimateCoalitionInvitePerceived(world, dynState, cid, ci.inviteeId, ci.targetId, Boolean(ci.hasAssignedCity)));
+    }
     if (dynState.war && dynState.war.playerFallen) {
       return { ok: false, code: 'PLAYER_FALLEN', message: '社稷傾覆，無法下令。', changes: [], risks: [], effectMonths: 0 };
     }
@@ -133,6 +137,10 @@
         msg = ev.apply();
       } else if (['DISPATCH_ARMY', 'RECALL_ARMY', 'FORCE_RETURN_ARMY', 'GARRISON_ARMY'].indexOf(cmd.type) !== -1) {
         ev = Game.War._armies.evalMilitary(ctx.world, candidate, cid, cmd, B, T, W);
+        if (!ev.ok) { return { ok: false, code: ev.code, message: ev.message, nextState: null, saveInfo: null, receipt: null }; }
+        msg = ev.apply();
+      } else if (cmd.type === 'RESOLVE_BATTLE_LOOT' && Game.Exp4b15c && Game.Exp4b15c._warLoot) {
+        ev = Game.Exp4b15c._warLoot.evalResolveBattleLoot(ctx.world, candidate, cid, cmd, T, W);
         if (!ev.ok) { return { ok: false, code: ev.code, message: ev.message, nextState: null, saveInfo: null, receipt: null }; }
         msg = ev.apply();
       } else {

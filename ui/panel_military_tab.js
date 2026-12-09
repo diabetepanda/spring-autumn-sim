@@ -18,6 +18,9 @@
   }
 
   function renderMilitaryTab(col, ops, onSelectCmd, onRerender) {
+    if (Game.UI.PanelWarSettlement) {
+      Game.UI.PanelWarSettlement.renderPendingLootCards(col, ops.pendingLootCards || [], onSelectCmd);
+    }
     col.appendChild(el('h3', 'section-heading', '出兵征討（含討伐叛變新國）'));
     if (ops.generals.length === 0 || ops.targetNodes.length === 0) {
       col.appendChild(el('p', 'disabled-reason', ops.generals.length === 0 ? '目前無空閒在職大臣可領兵。' : '目前無交戰國或可討伐目標（攻打主要國須先於外交分頁宣戰）。'));
@@ -140,6 +143,9 @@
       row.appendChild(btnBar);
       col.appendChild(row);
     });
+    if (Game.UI.PanelWarSettlement) {
+      Game.UI.PanelWarSettlement.renderWarSummaries(col, ops.warSummaries || []);
+    }
   }
 
   function setMilitaryTargetNode(nodeId) {

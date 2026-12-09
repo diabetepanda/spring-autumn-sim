@@ -118,6 +118,14 @@
       pBox.style.marginBottom = '8px';
       pBox.appendChild(el('strong', '', '【下令前預覽】' + _pendingLabel));
       pBox.appendChild(el('div', 'dash-sub', pr.message));
+      if (pr.changes && pr.changes.length > 0) {
+        var chUl = el('ul', 'profile-list');
+        pr.changes.forEach(function (ch) {
+          var cls = ch.direction === 'up' ? 'delta-up' : (ch.direction === 'down' ? 'delta-down' : '');
+          chUl.appendChild(el('li', cls, ch.label + '：' + ch.before + ' → ' + ch.after));
+        });
+        pBox.appendChild(chUl);
+      }
       (pr.risks || []).forEach(function (rk) { pBox.appendChild(el('div', 'risk-note', '風險：' + rk)); });
       var cRow = el('div', 'exp-mem-opts');
       var okB = el('button', 'btn btn-primary exp-btn-sm', '確認下令');

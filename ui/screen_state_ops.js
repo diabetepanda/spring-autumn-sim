@@ -122,6 +122,15 @@
   }
 
   function renderDiplomacyTab(col, ops, root, onBack) {
+    if (Game.UI.PanelCoalition && ops.coalitionView) {
+      Game.UI.PanelCoalition.renderCoalitionPanel(col, ops.coalitionView, function (cmd, label) {
+        _selectedCmd = cmd;
+        _selectedLabel = label;
+        renderStateOpsScreen(root, onBack);
+      }, function () {
+        renderStateOpsScreen(root, onBack);
+      });
+    }
     if (Game.UI.PanelDiplomacyCards && ops.diplomacyCards) {
       Game.UI.PanelDiplomacyCards.renderDiplomacyCards(col, ops.diplomacyCards, function (cmd, label) {
         _selectedCmd = cmd;

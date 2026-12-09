@@ -50,7 +50,15 @@
       acts.appendChild(b);
     }
     addBtn('宣戰', c.declareWar, { type: 'DECLARE_WAR', targetCountryId: c.countryId });
-    addBtn('求和', c.proposePeace, { type: 'PROPOSE_PEACE', targetCountryId: c.countryId });
+    if (c.atWar && Array.isArray(c.peaceTermsOptions) && c.peaceTermsOptions.length > 0) {
+      c.peaceTermsOptions.forEach(function (po) {
+        if (po.preview && po.preview.ok) {
+          addBtn('和談：' + po.label, po.preview, po.cmd);
+        }
+      });
+    } else {
+      addBtn('求和', c.proposePeace, { type: 'PROPOSE_PEACE', targetCountryId: c.countryId });
+    }
     addBtn('提議結盟', c.proposeAlly, { type: 'PROPOSE_ALLIANCE', targetCountryId: c.countryId });
     if (c.recognizeRebel) {
       addBtn('承認新國', c.recognizeRebel, { type: 'RECOGNIZE_REBEL', targetCountryId: c.countryId });
@@ -123,14 +131,19 @@
       col.appendChild(el('h3', 'section-heading', '待回應外交使節'));
       cardsData.pendingProposals.forEach(function (pr) {
         var row = el('div', 'exp-dip-card');
-        row.appendChild(el('div', 'intel-summary', pr.fromName + '國遣使：' + (pr.kind === 'CALL_ALLY' ? ('求援攻打' + pr.enemyName + '國') : '提議結盟')));
+        if (pr.kind === 'PEACE') {
+          row.appendChild(el('div', 'intel-summary', pr.fromName + '國遣使求和：' + (pr.termSummary || '單純停戰')));
+          row.appendChild(el('div', 'dash-sub', '和約期限：停戰 ' + (pr.truceMonths || 24) + ' 月｜尚餘 ' + (pr.remainingMonths || 1) + ' 月回覆（逾期視同拒絕）'));
+        } else {
+          row.appendChild(el('div', 'intel-summary', pr.fromName + '國遣使：' + (pr.kind === 'CALL_ALLY' ? ('求援攻打' + pr.enemyName + '國') : '提議結盟')));
+        }
         var acts = el('div', 'exp-mem-opts');
-        var bYes = el('button', 'btn btn-primary exp-btn-sm', '答應');
+        var bYes = el('button', 'btn btn-primary exp-btn-sm', pr.kind === 'PEACE' ? '接受和約' : '答應');
         bYes.type = 'button';
-        bYes.addEventListener('click', function () { onSelectCmd({ type: 'RESPOND_PROPOSAL', proposalId: pr.id, accept: true }, '答應外交提議'); });
-        var bNo = el('button', 'btn btn-secondary exp-btn-sm', '婉拒');
+        bYes.addEventListener('click', function () { onSelectCmd({ type: 'RESPOND_PROPOSAL', proposalId: pr.id, accept: true }, pr.kind === 'PEACE' ? '接受和約' : '答應外交提議'); });
+        var bNo = el('button', 'btn btn-secondary exp-btn-sm', pr.kind === 'PEACE' ? '拒絕求和' : '婉拒');
         bNo.type = 'button';
-        bNo.addEventListener('click', function () { onSelectCmd({ type: 'RESPOND_PROPOSAL', proposalId: pr.id, accept: false }, '婉拒外交提議'); });
+        bNo.addEventListener('click', function () { onSelectCmd({ type: 'RESPOND_PROPOSAL', proposalId: pr.id, accept: false }, pr.kind === 'PEACE' ? '拒絕求和' : '婉拒外交提議'); });
         acts.appendChild(bYes);
         acts.appendChild(bNo);
         row.appendChild(acts);

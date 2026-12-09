@@ -30,6 +30,12 @@
     nameRow.appendChild(el('span', 'exp-char-pct', '（' + m.assignedTroopPct + '%）'));
     info.appendChild(nameRow);
     info.appendChild(el('div', 'exp-char-tag', m.tagLine));
+    if (m.abilityRating || m.rebelRiskEst) {
+      var metaLine = [];
+      if (m.abilityRating) { metaLine.push('能力：' + m.abilityRating); }
+      if (m.rebelRiskEst) { metaLine.push('叛心：' + m.rebelRiskEst.text); }
+      info.appendChild(el('div', 'seed-meta exp-char-est', metaLine.join('｜')));
+    }
     card.appendChild(info);
 
     card.addEventListener('click', function () {
@@ -81,6 +87,11 @@
       var box = el('div', 'exp-char-detail');
       // 首屏 ≤ 80 字簡介（裁定 9）
       box.appendChild(el('div', '', sel.firstScreenBio));
+      if (sel.rebelRiskEst || sel.abilityRating) {
+        box.appendChild(el('div', 'dash-sub',
+          (sel.abilityRating ? ('能力評等：' + sel.abilityRating + '｜') : '') +
+          (sel.rebelRiskEst ? ('叛心估計：' + sel.rebelRiskEst.text + '（' + sel.rebelRiskEst.intelLevel + '，耳目／暗訪越多區間越窄）') : '')));
+      }
 
       var btnRow = el('div', 'exp-mem-opts');
       var mkBtn = function (lbl, cmd) {

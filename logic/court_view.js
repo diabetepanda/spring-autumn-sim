@@ -50,7 +50,7 @@
     return out;
   }
 
-  function buildMinisterPublicView(m, courtC, state, nodeById, settledAbs, CT) {
+  function buildMinisterPublicView(m, courtC, state, nodeById, settledAbs, CT, world) {
     var fiefs = (m.fiefNodeIds || []).map(function (nid) {
       var nd = nodeById[nid];
       return {
@@ -80,6 +80,10 @@
       return s.ministerId === m.id;
     });
 
+    var estMod = Game.Exp4b15c && Game.Exp4b15c._rebelEst;
+    var rebelRiskEst = estMod ? estMod.computeRebelRiskEstimate(world, state, m.countryId, m, arrivedSigns, CT) : null;
+    var abilityRating = estMod ? estMod.computeAbilityRating(world, state, m.countryId, m, arrivedSigns) : null;
+
     return {
       id: m.id,
       name: m.name,
@@ -105,7 +109,9 @@
         unverified: m.reportStats.unverified
       },
       closeTies: closeTies,
-      arrivedSigns: arrivedSigns
+      arrivedSigns: arrivedSigns,
+      rebelRiskEst: rebelRiskEst,
+      abilityRating: abilityRating
     };
   }
 
@@ -121,7 +127,7 @@
       : null;
 
     var ministersView = courtC.ministers.map(function (m) {
-      return buildMinisterPublicView(m, courtC, state, nodeById, settledAbs, CT);
+      return buildMinisterPublicView(m, courtC, state, nodeById, settledAbs, CT, world);
     });
 
     var heirsView = courtC.heirs.filter(function (h) { return h.alive; }).map(function (h) {

@@ -230,3 +230,16 @@
 .exp-dash-panel .sparkline-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
 .exp-gen-pros { font-size: 11px; color: #1e5b37; margin-top: 2px; }
 .exp-gen-cons { font-size: 11px; color: #6e4f1d; margin-top: 1px; }
+
+/* 9. 4B-1.5 C 回合與 4B-3 合縱外交樣式（零動畫） */
+.exp-dip-pill.is-suit-score { background: #e8f2ec; border-color: #2f6b48; color: #1e5b37; font-weight: bold; }
+.exp-assault-gen-row.is-not-rec { background: #fdf4f2; border-color: #d6a39c; }
+.exp-not-rec-box { margin-top: 6px; padding: 4px 6px; background: #fbf4f2; border: 1px dashed #c4877d; }
+.exp-char-est { font-size: 11px; color: #5b4a39; margin-top: 1px; }
+.exp-loot-section { margin-bottom: 10px; }
+.exp-loot-card { border-left: 3px solid #9e2424; background: #fdf8ee; }
+.exp-war-summary-box { margin-top: 8px; }
+.exp-coalition-box { border: 1px solid #8c6d3f; background: #faf5e8; padding: 8px; margin-bottom: 8px; }
+.exp-coalition-member { font-size: 12px; padding: 3px 0; border-bottom: 1px dashed #dcd0ba; }
+.exp-coalition-form-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.exp-rumor-banner { background: #fbf1e4; border-left: 3px solid #b86b1b; padding: 5px 8px; margin-bottom: 6px; font-size: 12px; }

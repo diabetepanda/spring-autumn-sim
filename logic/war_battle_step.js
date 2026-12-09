@@ -54,6 +54,9 @@
           );
           var l1 = applyBattleCasualties(ctx, a1, res.atkLoss, res.atkMoraleDelta, W);
           var l2 = applyBattleCasualties(ctx, a2, res.defLoss, res.defMoraleDelta, W);
+          if (Game.Exp4b15c && Game.Exp4b15c._warLoot) {
+            Game.Exp4b15c._warLoot.recordWarCasualties(state, a1.ownerCountryId, l1, a2.ownerCountryId, l2);
+          }
           state.war.stats.battles += 1;
           var winner = res.atkWins ? a1 : a2;
           var loser = res.atkWins ? a2 : a1;
@@ -128,12 +131,17 @@
       });
       var sr = c.resolveSiegeMonth(atkSpecs, gar, defMorale, state.war.nodeDefenses[b.nodeId] || 1, flags, sRng, W);
       var totAtk = b.armies.reduce(function (s, a) { return s + a.troops; }, 0);
+      var atkRealLoss = 0;
       b.armies.forEach(function (a) {
         var share = totAtk > 0 ? a.troops / totAtk : 1;
-        applyBattleCasualties(ctx, a, Math.round(sr.atkLoss * share), 0, W);
+        atkRealLoss += applyBattleCasualties(ctx, a, Math.round(sr.atkLoss * share), 0, W);
       });
+      var defLossReal = Math.min(sr.defLoss, u.homeTroops(state, owner));
       u.loseGarrison(world, state, owner, sr.defLoss);
-      Ec().recordLedger(state, owner, ctx.playerCountryId, 'troops', -Math.min(sr.defLoss, u.homeTroops(state, owner)), '守城傷亡');
+      Ec().recordLedger(state, owner, ctx.playerCountryId, 'troops', -defLossReal, '守城傷亡');
+      if (Game.Exp4b15c && Game.Exp4b15c._warLoot) {
+        Game.Exp4b15c._warLoot.recordWarCasualties(state, b.attacker, atkRealLoss, owner, defLossReal);
+      }
 
       var cur = state.war.sieges[b.nodeId];
       if (!cur || cur.attackerCountryId !== b.attacker) {
@@ -145,7 +153,7 @@
       var atkStill = b.armies.some(function (a) { return a.troops >= W.ARMY_ROUT_MIN_TROOPS; });
       var captured = atkStill && (cur.progress >= 100 || remGar < W.ARMY_ROUT_MIN_TROOPS);
       if (captured) {
-        Game.War._conquest.captureNode(ctx, b.nodeId, b.attacker, W);
+        Game.War._conquest.captureNode(ctx, b.nodeId, b.attacker, W, { preGarrison: gar });
         b.armies.forEach(function (a) { if (a.troops >= W.ARMY_ROUT_MIN_TROOPS) { a.status = 'garrison'; a.route = []; a.siegeHalfLossAlertedNode = null; } });
       } else if (b.attacker === ctx.playerCountryId) {
         var ar = Game.War._armyRecall;

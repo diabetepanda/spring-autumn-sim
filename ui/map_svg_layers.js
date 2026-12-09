@@ -141,10 +141,11 @@
     return out.join('');
   }
 
-  function buildArmiesMarkup(armies, scoutedEnemies) {
+  function buildArmiesMarkup(armies, scoutedEnemies, coalitionArmies) {
     var listA = Array.isArray(armies) ? armies : [];
     var listS = Array.isArray(scoutedEnemies) ? scoutedEnemies : [];
-    if (listA.length === 0 && listS.length === 0) { return ''; }
+    var listC = Array.isArray(coalitionArmies) ? coalitionArmies : [];
+    if (listA.length === 0 && listS.length === 0 && listC.length === 0) { return ''; }
     var scoutKeySet = {};
     var i;
     for (i = 0; i < listS.length; i += 1) {
@@ -194,6 +195,28 @@
           var sBy = sy - 7;
           out.push('<rect x="' + sBx.toFixed(1) + '" y="' + sBy.toFixed(1) + '" width="' + sBw.toFixed(1) + '" height="14" rx="2.5" fill="#fdecea" fill-opacity="0.95" stroke="#a81c1c" stroke-width="1.0"/>');
           out.push('<text x="' + (sBx + 4).toFixed(1) + '" y="' + (sBy + 10.2).toFixed(1) + '" font-size="9" font-weight="bold" fill="#7f1010">' + escXml(sTxt) + '</text>');
+        }
+      }
+      out.push('</g>');
+    }
+    if (listC.length > 0) {
+      out.push('<g id="map-coalition-armies" pointer-events="none">');
+      for (i = 0; i < listC.length; i += 1) {
+        var ca = listC[i];
+        var cCol = escXml(ca.color || '#2b5f8a');
+        if (typeof ca.targetX === 'number' && typeof ca.targetY === 'number') {
+          out.push('<line x1="' + ca.x.toFixed(1) + '" y1="' + ca.y.toFixed(1) + '" x2="' + ca.targetX.toFixed(1) + '" y2="' + ca.targetY.toFixed(1) + '" stroke="' + cCol + '" stroke-width="2.2" stroke-dasharray="6,3"/>');
+        }
+        var cx = ca.x;
+        var cy = ca.y - 10;
+        out.push('<polygon data-coalition-ally="1" points="' + (cx - 5.5).toFixed(1) + ',' + (cy + 4.5).toFixed(1) + ' ' + cx.toFixed(1) + ',' + (cy - 5.5).toFixed(1) + ' ' + (cx + 5.5).toFixed(1) + ',' + (cy + 4.5).toFixed(1) + '" fill="' + cCol + '" stroke="#fffdf6" stroke-width="1.3"/>');
+        if (ca.badgeText) {
+          var cTxt = String(ca.badgeText);
+          var cBw = Math.max(42, cTxt.length * 7.2 + 8);
+          var cBx = cx + 7;
+          var cBy = cy - 7;
+          out.push('<rect x="' + cBx.toFixed(1) + '" y="' + cBy.toFixed(1) + '" width="' + cBw.toFixed(1) + '" height="13" rx="2.5" fill="#f2f7fc" fill-opacity="0.93" stroke="' + cCol + '" stroke-width="1.0"/>');
+          out.push('<text x="' + (cBx + 4).toFixed(1) + '" y="' + (cBy + 9.8).toFixed(1) + '" font-size="9" font-weight="bold" fill="#1c3550">' + escXml(cTxt) + '</text>');
         }
       }
       out.push('</g>');

@@ -235,9 +235,29 @@
     var proposals = (state.war.proposals || []).filter(function (p) { return p.toCountryId === playerCountryId && p.status === 'pending'; }).map(function (p) {
       return {
         id: p.id, kind: p.kind, fromCountryId: p.fromCountryId, fromName: u.nameOf(world, state, p.fromCountryId),
-        enemyCountryId: p.enemyCountryId || null, enemyName: p.enemyCountryId ? u.nameOf(world, state, p.enemyCountryId) : null
+        enemyCountryId: p.enemyCountryId || null, enemyName: p.enemyCountryId ? u.nameOf(world, state, p.enemyCountryId) : null,
+        termType: p.termType || null, termSummary: p.termSummary || null,
+        cedeNodeId: p.cedeNodeId || null, cedeNodeName: p.cedeNodeName || null,
+        indemnityAmount: p.indemnityAmount || 0, truceMonths: p.truceMonths || W.TRUCE_DURATION_MONTHS,
+        remainingMonths: Math.max(1, (p.expireAbsMonth || state.absMonth) - state.absMonth)
       };
     });
+
+    var pendingLootCards = (state.war.pendingLootCards || []).filter(function (c) { return c.status === 'pending'; }).map(function (c) {
+      return {
+        id: c.id, nodeId: c.nodeId, nodeName: c.nodeName, nodeType: c.nodeType,
+        defenderId: c.defenderId, defenderName: c.defenderName,
+        year: c.year, month: c.month, absMonth: c.absMonth,
+        pacifyOrderDelta: c.pacifyOrderDelta, plunderOrderDelta: c.plunderOrderDelta,
+        pacifyView: { lootFood: c.pacify.food, lootGold: c.pacify.treasury, lootCaptives: c.pacify.troops },
+        plunderView: { lootFood: c.plunder.food, lootGold: c.plunder.treasury, lootCaptives: c.plunder.troops }
+      };
+    });
+    var warSummaries = (state.perception && Array.isArray(state.perception.warSummaries))
+      ? state.perception.warSummaries.slice().reverse() : [];
+
+    var coalitionView = (Game.Coalition && Game.Coalition._view)
+      ? Game.Coalition._view.buildCoalitionView(world, state, playerCountryId) : null;
 
     return {
       domesticOptions: domList,
@@ -247,6 +267,9 @@
       targetNodes: targetNodes.slice(0, 30),
       diplomacyCountries: dipCountries,
       pendingProposals: proposals,
+      pendingLootCards: pendingLootCards,
+      warSummaries: warSummaries,
+      coalitionView: coalitionView,
       councilAdvice: Game.War._reports.buildCouncilDirectiveAdvice(world, state, playerCountryId)
     };
   }

@@ -137,6 +137,13 @@
       (warStep.pendingPlayerCalls || []).forEach(function (pr) {
         reasons.push({ code: SC.ALLY_CALL_TO_ARMS, label: '盟友遣使求援，請至外交選單回應。', eventId: pr.id });
       });
+      (warStep.pendingPlayerPeaceProposals || []).forEach(function (pr) {
+        reasons.push({
+          code: SC.PEACE_PROPOSAL_RECEIVED,
+          label: '敵國遣使求和（' + (pr.termSummary || '單純停戰') + '），請至外交選單接受或拒絕。',
+          eventId: pr.id
+        });
+      });
       (warStep.expiredPlayerTruces || []).forEach(function (tr) {
         reasons.push({ code: SC.TRUCE_EXPIRED, label: '本國一項停戰和約已期滿。', eventId: tr.id });
       });
