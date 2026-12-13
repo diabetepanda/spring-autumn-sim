@@ -154,10 +154,14 @@
     var loyTxt = dLoy > 0
       ? ('預計大幅上升（約 +' + Math.max(1, dLoy - 2) + '～+' + (dLoy + 2) + '）')
       : (dLoy < 0 ? ('預計顯著下降（約 ' + (dLoy - 2) + '～' + (dLoy + 2) + '）') : '大致持平');
+    var grievTxt = dGriev < 0
+      ? ('預計怨氣大為緩和（約 ' + (dGriev - 2) + '～' + Math.min(-1, dGriev + 2) + '）')
+      : (dGriev > 0 ? ('預計怨氣顯著加深（約 +' + Math.max(1, dGriev - 2) + '～+' + (dGriev + 2) + '）') : '大致持平');
     var dirTxt = dP < -2 ? '下降' : (dP > 2 ? '上升' : '變化有限');
 
     return {
       loyaltyChangeText: loyTxt,
+      grievanceChangeText: grievTxt,
       rebelBefore: curEst,
       rebelAfterLow: nextLo,
       rebelAfterHigh: nextHi,
@@ -168,9 +172,81 @@
     };
   }
 
+  function describePerceivedLoyaltyDelta(d) {
+    if (d >= 10) { return '忠誠似有大幅提升'; }
+    if (d >= 4) { return '忠誠似有提升'; }
+    if (d > 0) { return '忠誠略見好轉'; }
+    if (d === 0) { return '忠誠看似持平'; }
+    if (d <= -20) { return '忠誠恐已驟降'; }
+    if (d <= -8) { return '忠誠顯見動搖'; }
+    return '忠誠略有受損';
+  }
+
+  function describePerceivedGrievanceDelta(d) {
+    if (d <= -12) { return '怨望似大為消解'; }
+    if (d <= -4) { return '怨氣似有緩和'; }
+    if (d < 0) { return '怨氣略見平復'; }
+    if (d === 0) { return '心境看似無異'; }
+    if (d >= 24) { return '怨懟驟生、怒色難掩'; }
+    if (d >= 10) { return '怨氣顯著加深'; }
+    return '略有不滿';
+  }
+
+  function pickRewardPunishCategory(cmdType, bMin, aMin) {
+    if (cmdType === 'REWARD') {
+      if ((bMin.grievance || 0) >= 45 || (aMin.grievance || 0) >= 35 || (bMin.loyalty || 0) <= 35) {
+        return 'reward_disgruntled';
+      }
+      if (bMin.trueArchetype === 'GREEDY_VILLAIN' || ((bMin.integrity || 50) <= 35 && (bMin.loyalty || 50) <= 55)) {
+        return 'reward_flatterer';
+      }
+      if (bMin.trueArchetype === 'LOYAL_UPRIGHT' || ((bMin.integrity || 50) >= 70 && (bMin.loyalty || 50) >= 65)) {
+        return 'reward_loyal';
+      }
+      return 'reward_neutral';
+    }
+    if ((bMin.ambition || 0) >= 55 || (aMin.grievance || 0) >= 55 ||
+        bMin.trueArchetype === 'AMBITIOUS_POWER' || bMin.trueArchetype === 'FIERCE_GENERAL' || bMin.trueArchetype === 'TWO_FACED') {
+      return 'punish_resentful';
+    }
+    return 'punish_fearful';
+  }
+
+  /** 4B-6：賞罰後即時純感知回饋（忠誠／怨氣感知描述、叛心估計區間前後對照、依個性挑選反應台詞，零真相鍵） */
+  function buildRewardPunishFeedback(world, beforeState, afterState, cid, cmd, bMin, aMin) {
+    var dLoy = (aMin.loyalty || 0) - (bMin.loyalty || 0);
+    var dGriev = (aMin.grievance || 0) - (bMin.grievance || 0);
+    var CT = Game.Court ? Game.Court.DEFAULT_CONST : null;
+    var sB = (beforeState.court && Array.isArray(beforeState.court.signs))
+      ? beforeState.court.signs.filter(function (s) { return s.countryId === cid && s.ministerId === bMin.id && s.arriveAbsMonth <= (beforeState.absMonth || 1); }) : [];
+    var sA = (afterState.court && Array.isArray(afterState.court.signs))
+      ? afterState.court.signs.filter(function (s) { return s.countryId === cid && s.ministerId === aMin.id && s.arriveAbsMonth <= (afterState.absMonth || 1); }) : [];
+    var bEst = computeRebelRiskEstimate(world, beforeState, cid, bMin, sB, CT);
+    var aEst = computeRebelRiskEstimate(world, afterState, cid, aMin, sA, CT);
+    var quote = null;
+    if (Game.CourtDebate && Game.CourtDebate._templates && Game.CourtDebate._templates.pickRewardPunishReaction) {
+      var cat = pickRewardPunishCategory(cmd.type, bMin, aMin);
+      var seed = (world && world.meta && world.meta.actualSeed) ? world.meta.actualSeed : 'RP_REACT';
+      var rng = Game.RNG.createRng(seed).fork('rp_react:' + (afterState.absMonth || 1) + ':' + aMin.id + ':' + cmd.type);
+      quote = Game.CourtDebate._templates.pickRewardPunishReaction(cat, { minister: aMin.name, title: aMin.title }, rng);
+    }
+    return {
+      loyaltyChangeText: describePerceivedLoyaltyDelta(dLoy),
+      grievanceChangeText: describePerceivedGrievanceDelta(dGriev),
+      rebelBeforeText: bEst ? bEst.text : null,
+      rebelAfterText: aEst ? aEst.text : null,
+      rebelBeforeLow: bEst ? bEst.low : null,
+      rebelBeforeHigh: bEst ? bEst.high : null,
+      rebelAfterLow: aEst ? aEst.low : null,
+      rebelAfterHigh: aEst ? aEst.high : null,
+      reactionQuote: quote
+    };
+  }
+
   Game.Exp4b15c._rebelEst = {
     computeRebelRiskEstimate: computeRebelRiskEstimate,
     computeAbilityRating: computeAbilityRating,
-    previewRebelAndLoyaltyChange: previewRebelAndLoyaltyChange
+    previewRebelAndLoyaltyChange: previewRebelAndLoyaltyChange,
+    buildRewardPunishFeedback: buildRewardPunishFeedback
   };
 })(window.Game);

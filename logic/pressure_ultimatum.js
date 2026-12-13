@@ -162,7 +162,12 @@
       var cands = cc ? cc.ministers.filter(function (m) { return m.status === 'active' && !m.commandingArmyId; }) : [];
       cands.sort(function (a, b) { return b.ability !== a.ability ? (b.ability - a.ability) : u.compareIds(a.id, b.id); });
       var gen = cands[0] || null;
-      var sendT = Math.round(u.homeTroops(state, aiCid) * PC().ULTIMATUM_WAR_SEND_RATIO);
+      var profU = (Game.Pressure && Game.Pressure._covet) ? Game.Pressure._covet.getProfile(state) : null;
+      var sendRatio = (profU && typeof profU.ultimatumWarSendRatio === 'number') ? profU.ultimatumWarSendRatio : PC().ULTIMATUM_WAR_SEND_RATIO;
+      if (profU && profU.earlyCapUntilAbsMonth > 0 && ctx.settledAbsMonth < profU.earlyCapUntilAbsMonth && typeof profU.earlyWarSendRatio === 'number') {
+        sendRatio = profU.earlyWarSendRatio;
+      }
+      var sendT = Math.round(u.homeTroops(state, aiCid) * sendRatio);
       var tNode = (targetNodeId && state.nodeOwners[targetNodeId] === targetCid) ? targetNodeId : u.capitalOf(state, targetCid);
       if (gen && tNode && sendT >= W.MIN_DISPATCH_TROOPS) {
         var evM = Game.War._armies.evalMilitary(world, state, aiCid, {
@@ -196,6 +201,65 @@
     };
   }
 
+  /** 4B-6（D-079）：對玩家開戰後之續派偏師與久戰僵持自然休兵，解開多年假戰鎖死威脅上限 */
+  function stepPlayerWarFollowupAndStale(ctx, W) {
+    var state = ctx.state;
+    var world = ctx.world;
+    var u = U();
+    var pCid = ctx.playerCountryId;
+    var pCd = state.countries[pCid];
+    if (!pCd || pCd.eliminated || !state.war || !Game.Pressure || !Game.Pressure._covet) { return; }
+    var prof = Game.Pressure._covet.getProfile(state);
+    var pWars = u.warsOf(state, pCid);
+    var absM = ctx.settledAbsMonth;
+    var i;
+    for (i = 0; i < pWars.length; i += 1) {
+      var w = pWars[i];
+      var foe = w.sideA === pCid ? w.sideB : w.sideA;
+      var fCd = state.countries[foe];
+      if (!fCd || fCd.eliminated) { continue; }
+      var foeArmies = u.armiesOf(state, foe);
+      var dur = absM - (w.startAbsMonth || absM);
+      // 1. 強敵於戰時定期續派第二波攻勢（防一次擊退後多年靜坐）
+      if (prof.followupWaveIntervalMonths > 0 && dur > 0 && dur % prof.followupWaveIntervalMonths === 0 &&
+          foeArmies.length === 0 && !fCd.inFamine) {
+        var homeT = u.homeTroops(state, foe);
+        if (homeT >= Math.max(W.MIN_DISPATCH_TROOPS, (pCd.troops || 1) * (prof.followupWaveTroopRatio || 1.1))) {
+          var bp = Game.Pressure._covet.findBorderPair(world, state, foe, pCid, ctx.B);
+          var tNode = (bp && bp.targetBorderNodeId && state.nodeOwners[bp.targetBorderNodeId] === pCid)
+            ? bp.targetBorderNodeId : u.capitalOf(state, pCid);
+          var cc = state.court && state.court.countries ? state.court.countries[foe] : null;
+          var cands = cc ? cc.ministers.filter(function (m) { return m.status === 'active' && !m.commandingArmyId; }) : [];
+          cands.sort(function (a, b) { return b.ability !== a.ability ? (b.ability - a.ability) : u.compareIds(a.id, b.id); });
+          var sendRatio = typeof prof.ultimatumWarSendRatio === 'number' ? prof.ultimatumWarSendRatio : PC().ULTIMATUM_WAR_SEND_RATIO;
+          var sendT = Math.round(homeT * sendRatio);
+          if (cands[0] && tNode && sendT >= W.MIN_DISPATCH_TROOPS) {
+            var evM = Game.War._armies.evalMilitary(world, state, foe, {
+              type: 'DISPATCH_ARMY', generalMinisterId: cands[0].id, targetNodeId: tNode, troops: sendT
+            }, ctx.B, ctx.T, W);
+            if (evM.ok) { evM.apply(); continue; }
+          }
+        }
+      }
+      // 2. 久戰僵持自然休兵（對齊偶數月以合併停下）：無雙方行軍且歷時達門檻即短暫休兵，釋放威脅名額
+      if (prof.staleWarCloseMonths > 0 && absM % 2 === 0 && dur >= prof.staleWarCloseMonths && foeArmies.length === 0) {
+        var playerAgainstFoe = u.armiesOf(state, pCid).some(function (a) {
+          return state.nodeOwners[a.nodeId] === foe || state.nodeOwners[a.destinationNodeId] === foe;
+        });
+        if (!playerAgainstFoe) {
+          w.active = false;
+          w.endAbsMonth = absM;
+          var trDur = prof.staleWarTruceMonths || 6;
+          state.war.truces.push({
+            id: 'TR_' + state.war.nextSeq.prop, countryA: foe, countryB: pCid,
+            startAbsMonth: absM, expireAbsMonth: absM + trDur, active: true
+          });
+          state.war.nextSeq.prop += 1;
+        }
+      }
+    }
+  }
+
   Game.Pressure._ultimatum = {
     nodeNameOf: nodeNameOf,
     clearMassingAndAlert: clearMassingAndAlert,
@@ -203,6 +267,7 @@
     buildUltimatumDemand: buildUltimatumDemand,
     applyUltimatumTerms: applyUltimatumTerms,
     launchWarFromMassing: launchWarFromMassing,
+    stepPlayerWarFollowupAndStale: stepPlayerWarFollowupAndStale,
     evalRespondUltimatum: evalRespondUltimatum
   };
 })(window.Game);

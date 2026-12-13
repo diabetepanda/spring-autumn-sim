@@ -189,7 +189,7 @@
     if (!saveRes.ok) {
       return { ok: false, code: saveRes.code, message: saveRes.message, nextState: null, saveInfo: null, receipt: null };
     }
-    var receipt = Game.War._preview.buildReceipt(ctx.dynState, candidate, cid, cmd, msg);
+    var receipt = Game.War._preview.buildReceipt(ctx.dynState, candidate, cid, cmd, msg, ctx.world);
     return {
       ok: true, code: 'OK', message: msg, nextState: candidate, receipt: clone(receipt),
       saveInfo: { checksum: saveRes.checksum, schemaVersion: saveRes.schemaVersion, sizeBytes: saveRes.sizeBytes, sizeWarning: saveRes.sizeWarning }

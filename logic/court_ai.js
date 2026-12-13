@@ -46,8 +46,10 @@
         var unhappy = actives.filter(function (m) { return m.grievance >= CT.AI_REWARD_GRIEVANCE_MIN; });
         if (unhappy.length > 0) {
           var u = unhappy[0];
-          u.loyalty = clampInt(u.loyalty + CT.CMD_REWARD_GIFT_LOYALTY, 0, 100);
-          u.grievance = clampInt(u.grievance + CT.CMD_REWARD_GIFT_GRIEVANCE, 0, 100);
+          var aiLoy = typeof CT.AI_REWARD_GIFT_LOYALTY === 'number' ? CT.AI_REWARD_GIFT_LOYALTY : CT.CMD_REWARD_GIFT_LOYALTY;
+          var aiGrv = typeof CT.AI_REWARD_GIFT_GRIEVANCE === 'number' ? CT.AI_REWARD_GIFT_GRIEVANCE : CT.CMD_REWARD_GIFT_GRIEVANCE;
+          u.loyalty = clampInt(u.loyalty + aiLoy, 0, 100);
+          u.grievance = clampInt(u.grievance + aiGrv, 0, 100);
         }
       }
     }

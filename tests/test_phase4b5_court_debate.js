@@ -260,11 +260,12 @@
         beforeDeb === Game.Serialize.canonicalStringify(afterDyn.court.debate);
     });
 
-    // 2. 三種亂世程度 × 種子 10 年統計
+    // 2. 三種亂世程度 × 種子 10 年統計（4B-6：加入上下限與背盟單調性檢核）
     var stats = {};
     var maxSave = 0;
     ['peaceful', 'standard', 'chaotic'].forEach(function (diff) {
       var sumTotal = 0, invTotal = 0, debTotal = 0, betTotal = 0;
+      var firstList = [];
       var s;
       for (s = 0; s < SC.TEST_STAT_SEEDS; s += 1) {
         var world = Game.WorldGen.generatePlayableWorld('STAT4B5_' + diff + '_' + (s + 1), B).world;
@@ -272,11 +273,15 @@
         var pid = majors[s % majors.length];
         var cache = Game.Turn._calendar.buildPlayerTravelCache(world, pid, B);
         var st = Game.Turn.initDynamicState(world, pid, B, T, { difficulty: diff });
+        var firstSumM = null;
         var m;
         for (m = 0; m < SC.TEST_STAT_MONTHS; m += 1) {
           var r = Game.Turn.stepOneMonth(world, st, pid, B, T, { travelCache: cache, isFastForward: true, consecutiveMonths: (m % 12) + 1 });
           if (!r.ok) { break; }
           st = r.nextState;
+          if (firstSumM === null && st.war.summit && st.war.summit.stats.totalSummits > 0) {
+            firstSumM = m + 1;
+          }
         }
         var ss = st.war.summit ? st.war.summit.stats : { totalSummits: 0, playerInvited: 0, betrayals: 0 };
         var ds = st.court.debate ? st.court.debate.stats : { totalDebates: 0 };
@@ -284,23 +289,37 @@
         invTotal += ss.playerInvited;
         betTotal += ss.betrayals;
         debTotal += ds.totalDebates;
+        if (firstSumM !== null) { firstList.push(firstSumM); }
         var bytes = Game.SerializeFast.utf8ByteLength(Game.Serialize.canonicalStringify(st));
         if (bytes > maxSave) { maxSave = bytes; }
       }
+      var firstAvg = firstList.length ? Number((firstList.reduce(function (a, b) { return a + b; }, 0) / firstList.length).toFixed(1)) : 0;
       stats[diff] = {
         summitsAvg: Number((sumTotal / SC.TEST_STAT_SEEDS).toFixed(2)),
         invitesAvg: Number((invTotal / SC.TEST_STAT_SEEDS).toFixed(2)),
         debatesAvg: Number((debTotal / SC.TEST_STAT_SEEDS).toFixed(2)),
-        betrayalsAvg: Number((betTotal / SC.TEST_STAT_SEEDS).toFixed(2))
+        betrayalsAvg: Number((betTotal / SC.TEST_STAT_SEEDS).toFixed(2)),
+        firstSummitAvg: firstAvg
       };
     });
 
+    var pS = stats.peaceful, sS = stats.standard, cS = stats.chaotic;
+    var sumBoundsOk = pS.summitsAvg >= SC.TEST94_PEACE_SUMMITS_MIN && pS.summitsAvg <= SC.TEST94_PEACE_SUMMITS_MAX &&
+      sS.summitsAvg >= SC.TEST94_STD_SUMMITS_MIN && sS.summitsAvg <= SC.TEST94_STD_SUMMITS_MAX &&
+      sS.invitesAvg >= SC.TEST94_STD_INVITES_MIN && sS.invitesAvg <= SC.TEST94_STD_INVITES_MAX &&
+      sS.firstSummitAvg >= SC.TEST94_STD_FIRST_SUMMIT_MIN && sS.firstSummitAvg <= SC.TEST94_STD_FIRST_SUMMIT_MAX &&
+      cS.summitsAvg >= SC.TEST94_CHAOS_SUMMITS_MIN && cS.summitsAvg <= SC.TEST94_CHAOS_SUMMITS_MAX &&
+      cS.invitesAvg >= SC.TEST94_CHAOS_INVITES_MIN && cS.invitesAvg <= SC.TEST94_CHAOS_INVITES_MAX &&
+      cS.betrayalsAvg <= SC.TEST94_BETRAY_MAX;
+    var sumMonoOk = pS.summitsAvg < sS.summitsAvg && sS.summitsAvg < cS.summitsAvg &&
+      pS.invitesAvg < sS.invitesAvg && sS.invitesAvg < cS.invitesAvg &&
+      pS.betrayalsAvg < sS.betrayalsAvg && sS.betrayalsAvg < cS.betrayalsAvg;
     var saveOk = maxSave <= CT.MAX_SAVE_BYTES_TARGET;
     return {
-      pass: Boolean(detOk && roundTripOk && saveOk),
+      pass: Boolean(detOk && roundTripOk && saveOk && sumBoundsOk && sumMonoOk),
       stats: stats,
       maxSaveBytes: maxSave,
-      detail: 'det=' + detOk + ' roundTrip=' + roundTripOk + ' maxSave=' + maxSave + ' S=' + JSON.stringify(stats.standard)
+      detail: 'det=' + detOk + ' rt=' + roundTripOk + ' save=' + maxSave + ' bounds=' + sumBoundsOk + ' mono=' + sumMonoOk + ' S=' + JSON.stringify(stats.standard)
     };
   }
 

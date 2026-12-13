@@ -90,6 +90,33 @@
     RETRO_LINES: {
       RIGHT: '{minister}於「{topic}」力主「{optLabel}」，事後局勢演變果如其料（所謀甚中）。',
       WRONG: '{minister}當日於「{topic}」力勸「{optLabel}」，事後驗證顯與時局不合（判斷失準）。'
+    },
+
+    REWARD_PUNISH_REACTIONS: {
+      reward_loyal: [
+        '微臣蒙君上厚賜，唯有竭盡忠誠、死而後已，不敢稍懈社稷之託！',
+        '君上隆恩如此，臣感激涕零，必當益加清慎，以報公室知遇之恩。'
+      ],
+      reward_flatterer: [
+        '君上恩澤如海、聖明過於先王！微臣沐此殊榮，願永效犬馬之勞！',
+        '臣何德何能受此厚賞！全賴君上英明照臨，臣必唯君命是從！'
+      ],
+      reward_disgruntled: [
+        '既蒙君上賞賜，臣謹謝領便是……朝中尚有庶務，臣且告退。',
+        '君上此賜，臣收下了。只是朝局紛繁，非區區恩賞所能盡解。'
+      ],
+      reward_neutral: [
+        '君上厚賞，臣謹拜受，自當益加勤勉以副所託。',
+        '多謝君上恩典，臣敢不盡心料理國政。'
+      ],
+      punish_fearful: [
+        '臣罪該萬死，誠惶誠恐！唯求君上寬宥，臣必痛改前非、兢兢業業！',
+        '臣辦事不力致觸君怒，實屬惶愧萬分，甘領責罰以儆效尤！'
+      ],
+      punish_resentful: [
+        '君上既執意降罪，臣無話可說……只是公道自在人心，望君上日後莫悔！',
+        '臣為社稷奔走半生，今卻遭此嚴譴！罷了，既降君命，臣領罪便是！'
+      ]
     }
   };
 
@@ -122,10 +149,17 @@
     return fillVars(DATA.RETRO_LINES[isRight ? 'RIGHT' : 'WRONG'], vars);
   }
 
+  function pickRewardPunishReaction(category, vars, rng) {
+    var list = DATA.REWARD_PUNISH_REACTIONS[category] || DATA.REWARD_PUNISH_REACTIONS.reward_neutral;
+    var idx = rng ? rng.int(0, list.length - 1) : 0;
+    return fillVars(list[idx], vars);
+  }
+
   Game.CourtDebate._templates = {
     DATA: deepFreeze(DATA),
     pickSpeech: pickSpeech,
     pickRebuttal: pickRebuttal,
-    formatRetro: formatRetro
+    formatRetro: formatRetro,
+    pickRewardPunishReaction: pickRewardPunishReaction
   };
 })(window.Game);

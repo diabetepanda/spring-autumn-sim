@@ -24,9 +24,11 @@
     for (i = 0; i < arrivedIntel.length; i += 1) { intelByEventId[arrivedIntel[i].eventId] = arrivedIntel[i]; }
     var reasons = [];
 
-    // 4A：玩家亡國立即停下（裁定 6）
+    // 4A：玩家亡國當月立即停下（裁定 6；若前月已亡國則不於無頭續跑重複洗版）
     if (params.warStep && params.warStep.playerFallen) {
-      reasons.push({ code: SC.PLAYER_FALLEN, label: '社稷傾覆（流亡與復國轉折將於第六階段實作），只能檢視或重開。', eventId: null });
+      if (!params.wasAlreadyFallen) {
+        reasons.push({ code: SC.PLAYER_FALLEN, label: '社稷傾覆（流亡與復國轉折將於第六階段實作），只能檢視或重開。', eventId: null });
+      }
       return reasons;
     }
 

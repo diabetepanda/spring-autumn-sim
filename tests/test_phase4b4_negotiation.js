@@ -203,21 +203,30 @@
     var sStat = simulateDifficultyStats('standard', PC.TEST86_SEEDS, PC.TEST86_MONTHS);
     var cStat = simulateDifficultyStats('chaotic', PC.TEST86_SEEDS, PC.TEST86_MONTHS);
 
-    var stdOk = sStat.massingsPerDecade >= PC.TEST86_STD_MASSING_MIN &&
-      sStat.ultimatumsPerDecade >= PC.TEST86_STD_ULTIMATUM_MIN &&
-      sStat.survivalRate >= PC.TEST86_STD_SURVIVAL_MIN;
-    var monotonicOk = pStat.massingsPerDecade <= sStat.massingsPerDecade &&
-      sStat.massingsPerDecade <= cStat.massingsPerDecade;
+    var peaceOk = pStat.massingsPerDecade <= PC.TEST86_PEACE_MASSING_MAX &&
+      pStat.survivalRate >= PC.TEST86_PEACE_SURVIVAL_MIN;
+    var stdOk = sStat.massingsPerDecade >= PC.TEST86_STD_MASSING_MIN && sStat.massingsPerDecade <= PC.TEST86_STD_MASSING_MAX &&
+      sStat.ultimatumsPerDecade >= PC.TEST86_STD_ULTIMATUM_MIN && sStat.ultimatumsPerDecade <= PC.TEST86_STD_ULTIMATUM_MAX &&
+      sStat.warsOnPlayerPerDecade >= PC.TEST86_STD_WARS_MIN && sStat.warsOnPlayerPerDecade <= PC.TEST86_STD_WARS_MAX &&
+      sStat.survivalRate >= PC.TEST86_STD_SURVIVAL_MIN && sStat.survivalRate <= PC.TEST86_STD_SURVIVAL_MAX;
+    var chaosOk = cStat.massingsPerDecade >= PC.TEST86_CHAOS_MASSING_MIN && cStat.massingsPerDecade <= PC.TEST86_CHAOS_MASSING_MAX &&
+      cStat.ultimatumsPerDecade >= PC.TEST86_CHAOS_ULTIMATUM_MIN && cStat.ultimatumsPerDecade <= PC.TEST86_CHAOS_ULTIMATUM_MAX &&
+      cStat.warsOnPlayerPerDecade >= PC.TEST86_CHAOS_WARS_MIN && cStat.warsOnPlayerPerDecade <= PC.TEST86_CHAOS_WARS_MAX &&
+      cStat.survivalRate >= PC.TEST86_CHAOS_SURVIVAL_MIN && cStat.survivalRate <= PC.TEST86_CHAOS_SURVIVAL_MAX;
+    var monotonicOk = pStat.massingsPerDecade < sStat.massingsPerDecade && sStat.massingsPerDecade < cStat.massingsPerDecade &&
+      pStat.ultimatumsPerDecade < sStat.ultimatumsPerDecade && sStat.ultimatumsPerDecade < cStat.ultimatumsPerDecade &&
+      pStat.warsOnPlayerPerDecade < sStat.warsOnPlayerPerDecade && sStat.warsOnPlayerPerDecade < cStat.warsOnPlayerPerDecade &&
+      pStat.survivalRate > sStat.survivalRate && sStat.survivalRate > cStat.survivalRate;
     var saveOk = Math.max(pStat.maxSaveBytes, sStat.maxSaveBytes, cStat.maxSaveBytes) <= CT.MAX_SAVE_BYTES_TARGET;
 
     return {
-      pass: Boolean(stdOk && monotonicOk && saveOk && !pStat.capExceeded && !sStat.capExceeded && !cStat.capExceeded),
+      pass: Boolean(peaceOk && stdOk && chaosOk && monotonicOk && saveOk && !pStat.capExceeded && !sStat.capExceeded && !cStat.capExceeded),
       peaceful: pStat,
       standard: sStat,
       chaotic: cStat,
-      detail: 'P=' + pStat.massingsPerDecade + '/' + pStat.ultimatumsPerDecade + '/' + pStat.survivalRate +
-        ' S=' + sStat.massingsPerDecade + '/' + sStat.ultimatumsPerDecade + '/' + sStat.survivalRate +
-        ' C=' + cStat.massingsPerDecade + '/' + cStat.ultimatumsPerDecade + '/' + cStat.survivalRate
+      detail: 'P=' + pStat.massingsPerDecade + '/' + pStat.ultimatumsPerDecade + '/' + pStat.warsOnPlayerPerDecade + '/' + pStat.survivalRate +
+        ' S=' + sStat.massingsPerDecade + '/' + sStat.ultimatumsPerDecade + '/' + sStat.warsOnPlayerPerDecade + '/' + sStat.survivalRate +
+        ' C=' + cStat.massingsPerDecade + '/' + cStat.ultimatumsPerDecade + '/' + cStat.warsOnPlayerPerDecade + '/' + cStat.survivalRate
     };
   }
 

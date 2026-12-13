@@ -76,6 +76,9 @@
       }
       if (rpR) {
         changes.push({ label: m.name + '忠誠變化', before: '現行', after: rpR.loyaltyChangeText, direction: 'up' });
+        if (rpR.grievanceChangeText) {
+          changes.push({ label: m.name + '怨氣變化', before: '現行', after: rpR.grievanceChangeText, direction: 'up' });
+        }
         changes.push({ label: m.name + '叛心估計', before: rpR.rebelBefore.text, after: rpR.rebelAfterText + '（' + rpR.rebelTrendLabel + '）', direction: rpR.rebelDirection });
       }
       return { ok: true, code: 'OK', message: '預計賞賜' + m.name + (rpR ? ('（叛心估計 ' + rpR.rebelBefore.text + ' → ' + rpR.rebelAfterText + '）') : ''), changes: changes, risks: risks, effectMonths: 0, rebelPreview: rpR };
@@ -110,6 +113,9 @@
       changes.push({ label: m.name + '處分', before: '在職', after: cmd.includeClan ? '受罰並波及宗族' : '受罰貶斥', direction: 'down' });
       if (rpP) {
         changes.push({ label: m.name + '忠誠變化', before: '現行', after: rpP.loyaltyChangeText, direction: 'down' });
+        if (rpP.grievanceChangeText) {
+          changes.push({ label: m.name + '怨氣變化', before: '現行', after: rpP.grievanceChangeText, direction: 'down' });
+        }
         changes.push({ label: m.name + '叛心估計', before: rpP.rebelBefore.text, after: rpP.rebelAfterText + '（' + rpP.rebelTrendLabel + '）', direction: rpP.rebelDirection });
       }
       risks.push('處罰大臣將引發強烈怨望；若波及宗族，同氏諸臣皆可能生怨。');
@@ -232,8 +238,8 @@
     return { ok: true, code: 'OK', message: ev.preview, changes: changes, risks: risks, effectMonths: 0 };
   }
 
-  /** 建構下令後回執（比對執行前後帳面差值＋大臣公開形象語錄） */
-  function buildReceipt(beforeState, afterState, cid, cmd, resultMessage) {
+  /** 建構下令後回執（比對執行前後帳面差值＋大臣公開形象語錄／賞罰即時感知回饋） */
+  function buildReceipt(beforeState, afterState, cid, cmd, resultMessage, world) {
     var bCd = beforeState.countries[cid];
     var aCd = afterState.countries[cid];
     var changes = [];
@@ -259,6 +265,7 @@
     var targetMinId = cmd.ministerId || cmd.generalMinisterId || cmd.investigatorMinisterId || null;
     var bMin = findMin(beforeState, cid, targetMinId);
     var aMin = findMin(afterState, cid, targetMinId);
+    var perceivedFeedback = null;
     if (bMin && aMin) {
       if (aMin.troopShare !== bMin.troopShare) {
         changes.push({ label: aMin.name + '帳面兵權', before: bMin.troopShare + '%', after: aMin.troopShare + '%', delta: aMin.troopShare - bMin.troopShare });
@@ -269,16 +276,29 @@
       if (aMin.status !== bMin.status) {
         changes.push({ label: aMin.name + '狀態', before: bMin.status, after: aMin.status, delta: 0 });
       }
+      if (cmd && (cmd.type === 'REWARD' || cmd.type === 'PUNISH') && Game.Exp4b15c && Game.Exp4b15c._rebelEst && Game.Exp4b15c._rebelEst.buildRewardPunishFeedback) {
+        perceivedFeedback = Game.Exp4b15c._rebelEst.buildRewardPunishFeedback(world, beforeState, afterState, cid, cmd, bMin, aMin);
+        changes.push({ label: aMin.name + '忠誠動向', before: '原有態度', after: perceivedFeedback.loyaltyChangeText });
+        changes.push({ label: aMin.name + '怨氣動向', before: '原有心境', after: perceivedFeedback.grievanceChangeText });
+        if (perceivedFeedback.rebelBeforeText && perceivedFeedback.rebelAfterText) {
+          changes.push({ label: aMin.name + '叛心估計', before: perceivedFeedback.rebelBeforeText, after: perceivedFeedback.rebelAfterText });
+        }
+      }
     }
     var speaker = aMin || bMin || (afterState.court && afterState.court.countries[cid] && afterState.court.countries[cid].ministers.filter(function (x) { return x.status === 'active'; })[0]) || null;
     var tone = (cmd.type === 'PUNISH' || cmd.type === 'STRIP_POWER' || cmd.type === 'DISMISS') ? 'neg'
       : (cmd.type === 'DISPATCH_ARMY' || cmd.type === 'DECLARE_WAR' ? 'mil' : 'pos');
+    var reaction = pickQuote(speaker, tone);
+    if (perceivedFeedback && perceivedFeedback.reactionQuote && speaker) {
+      reaction = { ministerName: speaker.title + ' ' + speaker.name, quote: perceivedFeedback.reactionQuote };
+    }
     return {
       ok: true,
       summary: resultMessage,
       costPaid: costPaid.length ? costPaid.join('、') : '無直接財糧支出',
       changes: changes,
-      reaction: pickQuote(speaker, tone),
+      perceivedFeedback: perceivedFeedback,
+      reaction: reaction,
       highlightTargetId: targetMinId
     };
   }

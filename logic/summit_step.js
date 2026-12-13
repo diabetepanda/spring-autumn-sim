@@ -47,7 +47,28 @@
       lastBetrayCheckAbsMonth: ctx.settledAbsMonth, callCooldownUntil: 0, active: true
     };
     if (signatories.length >= 2) {
+      // 防歲貢盟約疊加失控：單一納貢國同時至多負擔 SUMMIT_MAX_TRIBUTE_PACTS_PER_PAYER 筆歲貢盟約
+      if (clause === 'TRIBUTE_TO_HEGEMON') {
+        var maxTrib = sc.SUMMIT_MAX_TRIBUTE_PACTS_PER_PAYER || 1;
+        signatories.forEach(function (mid) {
+          if (mid === hegemonId) { return; }
+          var existingTrib = s.pacts.filter(function (op) {
+            return op.active && op.clause === 'TRIBUTE_TO_HEGEMON' && op.hegemonId !== mid && op.memberIds.indexOf(mid) !== -1;
+          });
+          while (existingTrib.length >= maxTrib) {
+            var oldP = existingTrib.shift();
+            oldP.memberIds = oldP.memberIds.filter(function (x) { return x !== mid; });
+            if (oldP.memberIds.length < 2) { oldP.active = false; }
+          }
+        });
+      }
       s.pacts.push(pact);
+      // 即時強制現行活躍盟約上限（不等月終修剪）
+      var activeNow = s.pacts.filter(function (op) { return op.active; });
+      while (activeNow.length > sc.SUMMIT_MAX_ACTIVE_PACTS) {
+        var dropP = activeNow.shift();
+        dropP.active = false;
+      }
       if (clause === 'NON_AGGRESSION') {
         var i, j;
         for (i = 0; i < signatories.length; i += 1) {
@@ -125,8 +146,10 @@
           if (mid === p.hegemonId) { return; }
           var mCd = state.countries[mid];
           if (!mCd || mCd.eliminated || !hCd || hCd.eliminated) { return; }
-          var g = Math.min(Math.max(0, Math.round(mCd.treasury || 0)), sc.TRIBUTE_GOLD_PER_MEMBER);
-          var f = Math.min(Math.max(0, Math.round(mCd.foodStock || 0)), sc.TRIBUTE_FOOD_PER_MEMBER);
+          var gCap = Math.max(0, Math.floor((mCd.treasury || 0) * (sc.SUMMIT_TRIBUTE_MAX_GOLD_RATIO || 0.2)));
+          var fCap = Math.max(0, Math.floor((mCd.foodStock || 0) * (sc.SUMMIT_TRIBUTE_MAX_FOOD_RATIO || 0.1)));
+          var g = Math.min(Math.max(0, Math.round(mCd.treasury || 0)), sc.TRIBUTE_GOLD_PER_MEMBER, gCap);
+          var f = Math.min(Math.max(0, Math.round(mCd.foodStock || 0)), sc.TRIBUTE_FOOD_PER_MEMBER, fCap);
           mCd.treasury -= g; hCd.treasury += g;
           mCd.foodStock -= f; hCd.foodStock += f;
           if (Game.War._economy) {
@@ -144,7 +167,11 @@
           var bCd = state.countries[bCid];
           if (!bCd || bCd.eliminated) { continue; }
           var pers = u.personalityOf(world, state, bCid);
-          var bProb = u.clamp(sc.SUMMIT_BETRAY_BASE_PROB + (sc.SUMMIT_BETRAY_PERSONALITY_MOD[pers] || 0), 0.01, 0.25);
+          var diffKey = (state && state.difficulty && sc.SUMMIT_BETRAY_BASE_BY_DIFFICULTY && sc.SUMMIT_BETRAY_BASE_BY_DIFFICULTY[state.difficulty])
+            ? state.difficulty : 'standard';
+          var baseBetray = (sc.SUMMIT_BETRAY_BASE_BY_DIFFICULTY && typeof sc.SUMMIT_BETRAY_BASE_BY_DIFFICULTY[diffKey] === 'number')
+            ? sc.SUMMIT_BETRAY_BASE_BY_DIFFICULTY[diffKey] : sc.SUMMIT_BETRAY_BASE_PROB;
+          var bProb = u.clamp(baseBetray + (sc.SUMMIT_BETRAY_PERSONALITY_MOD[pers] || 0), 0.005, 0.30);
           if (rng.bool(bProb)) {
             p.memberIds.splice(bIdx, 1);
             Game.Summit._resolve.applyBetrayalPenalty(ctx, bCid, p.hegemonId, '擅背會盟之約');

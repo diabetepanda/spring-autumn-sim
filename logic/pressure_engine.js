@@ -136,7 +136,9 @@
     if (already) { return null; }
 
     var rng = ctx.rootRng.fork('mass_init:' + ctx.settledAbsMonth + ':' + aiCid + ':' + targetCid);
-    var dur = rng.int(pc.MASSING_MIN_MONTHS, pc.MASSING_MAX_MONTHS);
+    var rawDur = rng.int(pc.MASSING_MIN_MONTHS, pc.MASSING_MAX_MONTHS);
+    // 偶數月對齊（D-082 合併同月停止）：使屯兵期滿勒索與定期會盟／邊境檢查自然匯聚，不增加碎停
+    var dur = (rawDur % 2 !== 0 && rawDur + 1 <= pc.MASSING_MAX_MONTHS) ? (rawDur + 1) : (rawDur % 2 !== 0 ? Math.max(pc.MASSING_MIN_MONTHS, rawDur - 1) : rawDur);
     var bp = covetRes && covetRes.targetBorderNodeId ? covetRes : Cov().findBorderPair(world, state, aiCid, targetCid, ctx.B);
     if (!bp.targetBorderNodeId || !bp.aiBorderNodeId) { return null; }
 
@@ -278,21 +280,29 @@
           pr.ultimatums.push(ulObj);
           m.status = 'ultimatum';
           newUltimatums.push(ulObj);
-        } else if (aCd.troops >= tCd.troops * pc.MASSING_SURPRISE_WAR_RATIO) {
-          ult.launchWarFromMassing(ctx, m.aggressorCid, m.targetCid, m.targetNodeId, m.id, '屯兵期滿突襲開戰', W);
         } else {
-          ult.clearMassingAndAlert(state, m.id, 'aborted');
+          var profR = Cov().getProfile(state);
+          var surpRatio = typeof profR.surpriseWarRatio === 'number' ? profR.surpriseWarRatio : pc.MASSING_SURPRISE_WAR_RATIO;
+          if (aCd.troops >= tCd.troops * surpRatio) {
+            ult.launchWarFromMassing(ctx, m.aggressorCid, m.targetCid, m.targetNodeId, m.id, '屯兵期滿突襲開戰', W);
+          } else {
+            ult.clearMassingAndAlert(state, m.id, 'aborted');
+          }
         }
       }
     }
 
+    ult.stepPlayerWarFollowupAndStale(ctx, W);
     var prof = Cov().getProfile(state);
     var pCities = u.ownedNodes(state, pCid).length;
+    var curMaxThreats = (prof.earlyCapUntilAbsMonth > 0 && ctx.settledAbsMonth < prof.earlyCapUntilAbsMonth)
+      ? Math.min(prof.maxConcurrentPlayerWars, prof.earlyMaxConcurrentPlayerWars || 1)
+      : prof.maxConcurrentPlayerWars;
     if (ctx.settledAbsMonth >= pc.MASSING_MIN_START_ABS_MONTH &&
         ctx.settledAbsMonth % prof.massingCheckIntervalMonths === 0 &&
         ctx.settledAbsMonth >= (pr.cooldowns.globalPlayerUntil || 0) &&
         !(prof.avoidPileOn && u.warsOf(state, pCid).length > 0 && pCities <= 1) &&
-        Cov().countActivePlayerThreats(state, pCid) < prof.maxConcurrentPlayerWars) {
+        Cov().countActivePlayerThreats(state, pCid) < curMaxThreats) {
       var ids = u.activeIds(world, state);
       var mCands = [];
       for (i = 0; i < ids.length; i += 1) {
@@ -301,12 +311,15 @@
         var cd = state.countries[cid];
         if (!cd || cd.eliminated || cd.inFamine) { continue; }
         if ((pr.cooldowns.byCountry[cid] || 0) > ctx.settledAbsMonth) { continue; }
-        if (u.warsOf(state, cid).length > 0 || u.allianceBetween(state, cid, pCid) || u.activeTruce(state, cid, pCid)) { continue; }
+        var maxExistingWars = typeof prof.maxAggressorExistingWars === 'number' ? prof.maxAggressorExistingWars : 0;
+        if (u.activeWar(state, cid, pCid) || u.warsOf(state, cid).length > maxExistingWars ||
+            u.allianceBetween(state, cid, pCid) || u.activeTruce(state, cid, pCid)) { continue; }
         var pCd = state.countries[pCid];
         var minTR = typeof prof.minTroopRatio === 'number' ? prof.minTroopRatio : pc.MASSING_MIN_TROOP_RATIO;
         if (!pCd || cd.troops < pCd.troops * minTR) { continue; }
         var cv = Cov().computeCovetScore(world, state, cid, pCid, ctx.B, W, pc);
-        var reachOk = prof.allowNearMassing ? (cv.bordering || (typeof cv.distMonths === 'number' && cv.distMonths <= 2.5)) : cv.bordering;
+        var maxNear = typeof prof.nearMassingMaxMonths === 'number' ? prof.nearMassingMaxMonths : 2.5;
+        var reachOk = prof.allowNearMassing ? (cv.bordering || (typeof cv.distMonths === 'number' && cv.distMonths <= maxNear)) : cv.bordering;
         if (cv.score >= prof.covetThreshold && reachOk) {
           mCands.push({ cid: cid, score: cv.score, covet: cv });
         }

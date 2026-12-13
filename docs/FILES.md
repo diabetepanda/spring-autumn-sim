@@ -262,3 +262,6 @@
 | `tests/test_phase4b5_summit.js` | 4B-5 測試 87～90（會盟頻率／盤算隔離／暗盤四行動／投票與背盟） |
 | `tests/test_phase4b5_court_debate.js` | 4B-5 測試 91～94（廷議觸發與立場／統計檢定／怨氣叛變連動／存讀與 10 年統計） |
 | `tests/tests_runner_4b5.js` | 4B-5 測試 87～94 串接器（不改既有測試判定） |
+| `docs/PLAN_4B6_TUNING.md` | 4B-6「體感加強與數值調整」實作計畫與調校紀錄 |
+| `tests/test_phase4b6_tuning.js` | 4B-6 測試 95～98（受邀模型與首次會盟、賞罰倍率與 AI 原值、感知回饋與台詞、歲貢盟約疊加上限） |
+| `tests/tests_runner_4b6.js` | 4B-6 測試 95～98 串接器（不改既有測試判定） |

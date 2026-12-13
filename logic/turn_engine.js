@@ -210,7 +210,8 @@
       memStep: opts.suppressRandomEvents ? null : memStep,
       newScoutWarnings: newScoutWarnings,
       negotiationWaiting: Boolean(negAct),
-      negotiationId: negAct ? negAct.id : null
+      negotiationId: negAct ? negAct.id : null,
+      wasAlreadyFallen: Boolean(prevState.war && prevState.war.playerFallen)
     }, T);
 
     // 8. 推進時鐘至下個月月初

@@ -108,7 +108,12 @@
     if (_lastReceipt) {
       var rBox = el('div', 'receipt-box');
       rBox.appendChild(el('strong', '', '【朝廷命令回執】' + _lastReceipt.summary));
-      if (_lastReceipt.changes && _lastReceipt.changes.length > 0) {
+      if (_lastReceipt.perceivedFeedback) {
+        var pf = _lastReceipt.perceivedFeedback;
+        rBox.appendChild(el('div', 'dash-sub',
+          '感知回饋：' + pf.loyaltyChangeText + '｜' + pf.grievanceChangeText +
+          (pf.rebelBeforeText && pf.rebelAfterText ? ('｜叛心估計：' + pf.rebelBeforeText + ' → ' + pf.rebelAfterText) : '')));
+      } else if (_lastReceipt.changes && _lastReceipt.changes.length > 0) {
         rBox.appendChild(el('div', 'dash-sub', _lastReceipt.changes.map(function (c) { return c.label + '：' + c.before + '→' + c.after; }).join('｜')));
       }
       if (_lastReceipt.reaction) {

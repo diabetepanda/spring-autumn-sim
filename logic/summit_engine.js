@@ -37,9 +37,50 @@
   }
 
   function scheduleNextSummit(state, absMonth, rng) {
-    var prof = SC().SUMMIT_INTERVAL_BY_DIFFICULTY[getDiffKey(state)];
+    var sc = SC();
+    var diff = getDiffKey(state);
+    var isFirst = !state.war.summit.lastSummitAbsMonth;
+    var prof = (isFirst && sc.SUMMIT_FIRST_START_BY_DIFFICULTY && sc.SUMMIT_FIRST_START_BY_DIFFICULTY[diff])
+      ? sc.SUMMIT_FIRST_START_BY_DIFFICULTY[diff]
+      : sc.SUMMIT_INTERVAL_BY_DIFFICULTY[diff];
     var span = rng.int(prof.minMonths, prof.maxMonths);
-    state.war.summit.nextScheduledAbsMonth = Math.max(SC().SUMMIT_MIN_START_ABS_MONTH, absMonth + span);
+    var targetAbs = Math.max(sc.SUMMIT_MIN_START_ABS_MONTH, absMonth + span);
+    // 偶數月對齊（D-082 合併同月停止）：與緊急奏章／邊境屯兵／勒索對齊同偶數月，避免碎停
+    if (targetAbs % 2 !== 0) { targetAbs += 1; }
+    state.war.summit.nextScheduledAbsMonth = targetAbs;
+  }
+
+  function computePlayerInviteProb(world, state, convenerId, playerCid, ranked) {
+    var u = U();
+    var sc = SC();
+    var prob = sc.SUMMIT_INVITE_PLAYER_BASE_PROB;
+    var distMonths = 99;
+    var bordering = false;
+    if (Game.Pressure && Game.Pressure._covet && Game.Pressure._covet.findBorderPair) {
+      var bp = Game.Pressure._covet.findBorderPair(world, state, convenerId, playerCid, Game.Balance.DEFAULT_CONST);
+      bordering = Boolean(bp && bp.bordering);
+      distMonths = (bp && typeof bp.distMonths === 'number') ? bp.distMonths : 99;
+    }
+    if (bordering) {
+      prob += sc.SUMMIT_INVITE_BORDER_BONUS;
+    } else if (distMonths <= sc.SUMMIT_INVITE_NEAR_MONTHS) {
+      prob += sc.SUMMIT_INVITE_NEAR_BONUS;
+    } else if (distMonths > sc.SUMMIT_INVITE_FAR_MONTHS) {
+      prob += sc.SUMMIT_INVITE_FAR_PENALTY;
+    }
+    var pCities = u.ownedNodes(state, playerCid).length;
+    var rIdx = -1;
+    var i;
+    for (i = 0; i < ranked.length; i += 1) {
+      if (ranked[i].cid === playerCid) { rIdx = i; break; }
+    }
+    var rankRatio = ranked.length > 0 && rIdx >= 0 ? ((rIdx + 1) / ranked.length) : 1.0;
+    if (pCities >= sc.SUMMIT_INVITE_POWER_CITIES_MIN || rankRatio <= sc.SUMMIT_INVITE_POWER_RANK_RATIO) {
+      prob += sc.SUMMIT_INVITE_POWER_BONUS;
+    } else if (pCities <= 1 && rankRatio > 0.65) {
+      prob += sc.SUMMIT_INVITE_WEAK_PENALTY;
+    }
+    return u.clamp(prob, sc.SUMMIT_INVITE_PROB_MIN, sc.SUMMIT_INVITE_PROB_MAX);
   }
 
   function pickConvenerAndInvitees(world, state, playerCid, rng) {
@@ -58,14 +99,18 @@
     });
 
     var aiRanked = ranked.filter(function (x) { return x.cid !== playerCid; });
-    var convenerId = (aiRanked[0] && aiRanked[0].score >= ranked[0].score * 0.72) ? aiRanked[0].cid : ranked[0].cid;
-    if (convenerId === playerCid && aiRanked[0]) { convenerId = aiRanked[0].cid; }
+    var topAi = aiRanked[0] || null;
+    var peaceAi = aiRanked.filter(function (x) { return !u.activeWar(state, x.cid, playerCid); })[0] || null;
+    var chosenAi = (peaceAi && topAi && peaceAi.score >= topAi.score * 0.45) ? peaceAi : topAi;
+    var convenerId = (chosenAi && chosenAi.score >= ranked[0].score * 0.45) ? chosenAi.cid : (topAi ? topAi.cid : ranked[0].cid);
+    if (convenerId === playerCid && topAi) { convenerId = topAi.cid; }
 
     var targetCount = Math.min(ids.length, rng.int(sc.SUMMIT_MIN_INVITEES, sc.SUMMIT_MAX_INVITEES));
     var others = ids.filter(function (x) { return x !== convenerId; });
     var invitees = [convenerId];
     var playerAlive = others.indexOf(playerCid) !== -1;
-    var invitePlayer = playerAlive && !u.activeWar(state, convenerId, playerCid) && rng.bool(sc.SUMMIT_INVITE_PLAYER_BASE_PROB);
+    var inviteProb = playerAlive ? computePlayerInviteProb(world, state, convenerId, playerCid, ranked) : 0;
+    var invitePlayer = playerAlive && !u.activeWar(state, convenerId, playerCid) && rng.bool(inviteProb);
     if (invitePlayer) { invitees.push(playerCid); }
     others = others.filter(function (x) { return x !== playerCid; });
     while (invitees.length < targetCount && others.length > 0) {
@@ -74,7 +119,7 @@
       others = others.filter(function (x) { return x !== pick; });
     }
     if (invitees.length < 3) { return null; }
-    return { convenerId: convenerId, inviteeIds: invitees, includesPlayer: invitePlayer };
+    return { convenerId: convenerId, inviteeIds: invitees, includesPlayer: invitePlayer, playerInviteProb: inviteProb };
   }
 
   function generateTrueAgendas(world, state, attendees, playerCid, rng) {
@@ -148,7 +193,11 @@
   function detectMajorSummitTrigger(world, state, absMonth, rng) {
     var sc = SC();
     var s = state.war.summit;
-    if (absMonth < sc.SUMMIT_MIN_START_ABS_MONTH) { return null; }
+    var diff = getDiffKey(state);
+    var firstMin = (sc.SUMMIT_FIRST_START_BY_DIFFICULTY && sc.SUMMIT_FIRST_START_BY_DIFFICULTY[diff])
+      ? (sc.SUMMIT_FIRST_START_BY_DIFFICULTY[diff].minMonths + Game.Balance.DEFAULT_CONST.START_MONTH - 1)
+      : sc.SUMMIT_MIN_START_ABS_MONTH;
+    if (absMonth < sc.SUMMIT_MIN_START_ABS_MONTH || (!s.lastSummitAbsMonth && absMonth < firstMin)) { return null; }
     if ((absMonth - (s.lastSummitAbsMonth || 0)) < sc.SUMMIT_MAJOR_EVENT_COOLDOWN_MONTHS) { return null; }
     var prof = sc.SUMMIT_INTERVAL_BY_DIFFICULTY[getDiffKey(state)];
     var ids = U().activeIds(world, state);
@@ -194,6 +243,7 @@
   Game.Summit._engine = {
     ensureSummitState: ensureSummitState,
     scheduleNextSummit: scheduleNextSummit,
+    computePlayerInviteProb: computePlayerInviteProb,
     pickConvenerAndInvitees: pickConvenerAndInvitees,
     detectMajorSummitTrigger: detectMajorSummitTrigger,
     createSummitObject: createSummitObject,

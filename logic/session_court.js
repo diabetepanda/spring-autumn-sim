@@ -132,7 +132,7 @@
     }
 
     var receipt = Game.War && Game.War._preview
-      ? clone(Game.War._preview.buildReceipt(ctx.dynState, candidateState, ctx.playerCountryId, cmd, execRes.message))
+      ? clone(Game.War._preview.buildReceipt(ctx.dynState, candidateState, ctx.playerCountryId, cmd, execRes.message, ctx.world))
       : null;
     return {
       ok: true,

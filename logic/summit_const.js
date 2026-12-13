@@ -13,18 +13,34 @@
   }
 
   var DEFAULT_CONST = {
-    // A1. 召開頻率與規模（依亂世程度，約 5–8 年一次；守住測試 16 平均快轉月數）
-    SUMMIT_MIN_START_ABS_MONTH: 30,
-    SUMMIT_INTERVAL_BY_DIFFICULTY: {
-      peaceful: { minMonths: 84, maxMonths: 96, majorEventProb: 0.20 },
-      standard: { minMonths: 72, maxMonths: 90, majorEventProb: 0.25 },
-      chaotic: { minMonths: 56, maxMonths: 72, majorEventProb: 0.45 }
+    // A1. 召開頻率與規模（4B-6：依亂世程度調頻，標準首次會盟落於 24–48 月內）
+    SUMMIT_MIN_START_ABS_MONTH: 16,
+    SUMMIT_FIRST_START_BY_DIFFICULTY: {
+      peaceful: { minMonths: 34, maxMonths: 52 },
+      standard: { minMonths: 24, maxMonths: 40 },
+      chaotic: { minMonths: 16, maxMonths: 26 }
     },
-    SUMMIT_MAJOR_EVENT_COOLDOWN_MONTHS: 36,
+    SUMMIT_INTERVAL_BY_DIFFICULTY: {
+      peaceful: { minMonths: 42, maxMonths: 56, majorEventProb: 0.22 },
+      standard: { minMonths: 26, maxMonths: 34, majorEventProb: 0.35 },
+      chaotic: { minMonths: 18, maxMonths: 25, majorEventProb: 0.55 }
+    },
+    SUMMIT_MAJOR_EVENT_COOLDOWN_MONTHS: 18,
     SUMMIT_RISE_CITY_THRESHOLD: 6,
     SUMMIT_MIN_INVITEES: 4,
     SUMMIT_MAX_INVITEES: 7,
-    SUMMIT_INVITE_PLAYER_BASE_PROB: 0.58,
+    SUMMIT_INVITE_PLAYER_BASE_PROB: 0.84,
+    SUMMIT_INVITE_BORDER_BONUS: 0.18,
+    SUMMIT_INVITE_NEAR_MONTHS: 5.0,
+    SUMMIT_INVITE_NEAR_BONUS: 0.12,
+    SUMMIT_INVITE_FAR_MONTHS: 7.5,
+    SUMMIT_INVITE_FAR_PENALTY: -0.25,
+    SUMMIT_INVITE_POWER_CITIES_MIN: 3,
+    SUMMIT_INVITE_POWER_RANK_RATIO: 0.65,
+    SUMMIT_INVITE_POWER_BONUS: 0.16,
+    SUMMIT_INVITE_WEAK_PENALTY: -0.25,
+    SUMMIT_INVITE_PROB_MIN: 0.22,
+    SUMMIT_INVITE_PROB_MAX: 0.98,
     SUMMIT_INVITE_EXPIRE_MONTHS: 1,
     SUMMIT_PREP_MONTHS_MIN: 1,
     SUMMIT_PREP_MONTHS_MAX: 2,
@@ -88,7 +104,7 @@
 
     // A4. 會盟議程、條款與玩家表態
     PACT_CLAUSES: ['NON_AGGRESSION', 'TRIBUTE_TO_HEGEMON', 'JOINT_WAR'],
-    BG_CLAUSE_WEIGHTS: { NON_AGGRESSION: 55, TRIBUTE_TO_HEGEMON: 35, JOINT_WAR: 10 },
+    BG_CLAUSE_WEIGHTS: { NON_AGGRESSION: 72, TRIBUTE_TO_HEGEMON: 27, JOINT_WAR: 1 },
     PACT_CLAUSE_LABELS: {
       NON_AGGRESSION: '諸侯互不侵犯之盟',
       TRIBUTE_TO_HEGEMON: '尊盟主而行歲貢',
@@ -110,13 +126,21 @@
     HEGEMON_VOTE_CITY_WEIGHT: 0.45,
     HEGEMON_VOTE_CREDIT_WEIGHT: 0.04,
     HEGEMON_VOTE_AGENDA_BONUS: 0.9,
-    PACT_DURATION_MONTHS: 36,
+    PACT_DURATION_MONTHS: 30,
     TRIBUTE_INTERVAL_MONTHS: 12,
     TRIBUTE_GOLD_PER_MEMBER: 25,
     TRIBUTE_FOOD_PER_MEMBER: 250,
+    SUMMIT_MAX_TRIBUTE_PACTS_PER_PAYER: 1,
+    SUMMIT_TRIBUTE_MAX_GOLD_RATIO: 0.20,
+    SUMMIT_TRIBUTE_MAX_FOOD_RATIO: 0.10,
     HEGEMON_CALL_COOLDOWN_MONTHS: 12,
     SUMMIT_BETRAY_CHECK_INTERVAL_MONTHS: 6,
-    SUMMIT_BETRAY_BASE_PROB: 0.04,
+    SUMMIT_BETRAY_BASE_PROB: 0.055,
+    SUMMIT_BETRAY_BASE_BY_DIFFICULTY: {
+      peaceful: 0.02,
+      standard: 0.055,
+      chaotic: 0.12
+    },
     SUMMIT_BETRAY_PERSONALITY_MOD: {
       雄猜好戰: 0.04,
       陰鷙善斷: 0.06,
@@ -135,9 +159,22 @@
       'trueAgendas', 'trueAgendaTargets', 'voteWeightsTruth', 'betrayalPropensity'
     ],
 
-    // 統計門檻（測試 87～94 用）
-    TEST_STAT_SEEDS: 8,
-    TEST_STAT_MONTHS: 120
+    // 統計門檻（測試 87～94 用；4B-6 擴充為 12 種子並補上會盟／受邀／首次會盟／背盟之上下限）
+    TEST_STAT_SEEDS: 12,
+    TEST_STAT_MONTHS: 120,
+    TEST94_PEACE_SUMMITS_MIN: 1.5,
+    TEST94_PEACE_SUMMITS_MAX: 3.5,
+    TEST94_STD_SUMMITS_MIN: 2.5,
+    TEST94_STD_SUMMITS_MAX: 4.5,
+    TEST94_STD_INVITES_MIN: 2.0,
+    TEST94_STD_INVITES_MAX: 4.5,
+    TEST94_STD_FIRST_SUMMIT_MIN: 24,
+    TEST94_STD_FIRST_SUMMIT_MAX: 48,
+    TEST94_CHAOS_SUMMITS_MIN: 3.5,
+    TEST94_CHAOS_SUMMITS_MAX: 7.0,
+    TEST94_CHAOS_INVITES_MIN: 2.5,
+    TEST94_CHAOS_INVITES_MAX: 6.5,
+    TEST94_BETRAY_MAX: 12.0
   };
 
   Game.Summit.DEFAULT_CONST = deepFreeze(DEFAULT_CONST);

@@ -244,7 +244,8 @@
     var c2 = (Game.Exp4app && Game.Exp4app.DEFAULT_CONST) ? Game.Exp4app.DEFAULT_CONST : null;
     var urgentMax = c2 ? c2.URGENT_MAX_ACTIVE : EC.MAX_ACTIVE_MEMORIALS;
     var actives = cc.ministers.filter(function (m) { return m.status === 'active'; });
-    if (!suppressRandom && actives.length >= 2 && mem.active.length < urgentMax) {
+    var alignEven = Boolean(c2 && c2.URGENT_ALIGN_EVEN_MONTH);
+    if (!suppressRandom && actives.length >= 2 && mem.active.length < urgentMax && (!alignEven || absMonth <= 3 || absMonth % 2 === 0)) {
       var urgentSet = {};
       if (c2 && Array.isArray(c2.URGENT_TEMPLATE_IDS)) {
         c2.URGENT_TEMPLATE_IDS.forEach(function (uid) { urgentSet[uid] = true; });
