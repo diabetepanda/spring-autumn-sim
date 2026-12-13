@@ -83,6 +83,12 @@
     if (Game.Negotiation && Game.Negotiation._engine) {
       Game.Negotiation._engine.ensureNegotiationState(dyn);
     }
+    if (Game.Summit && Game.Summit._engine) {
+      Game.Summit._engine.ensureSummitState(dyn);
+    }
+    if (Game.CourtDebate && Game.CourtDebate._engine) {
+      Game.CourtDebate._engine.ensureDebateState(dyn);
+    }
     return dyn;
   }
 
@@ -138,6 +144,12 @@
       state.pendingTriggers = state.pendingTriggers.slice(drop);
       state.war.triggerCursor -= drop;
     }
+    if (Game.Summit && Game.Summit._engine && Game.Summit._engine.pruneSummitHistory) {
+      Game.Summit._engine.pruneSummitHistory(state);
+    }
+    if (Game.CourtDebate && Game.CourtDebate._engine && Game.CourtDebate._engine.pruneDebateHistory) {
+      Game.CourtDebate._engine.pruneDebateHistory(state);
+    }
   }
 
   function stepWarMonth(params) {
@@ -186,6 +198,19 @@
     }
 
     var armStep = Game.War._armies.stepArmiesMonth(wCtx, W);
+    var summitStep = { invited: false, sessionStarted: false };
+    if (!params.suppressRandomEvents && Game.Summit && Game.Summit._engine) {
+      summitStep = Game.Summit._engine.stepSummitMonth(wCtx, W);
+    }
+    var debateStep = { debateOpened: false };
+    var preDebateWarStep = {
+      pressureStep: pressureStep,
+      pendingPlayerCalls: dipStep.pendingPlayerCalls,
+      pendingPlayerPeaceProposals: peaceProps
+    };
+    if (!params.suppressRandomEvents && Game.CourtDebate && Game.CourtDebate._engine) {
+      debateStep = Game.CourtDebate._engine.stepCourtDebateMonth(wCtx, preDebateWarStep, summitStep, params.baseMonthEvents || [], params.courtEvents || []);
+    }
     var pBattleReps = Game.War._reports.generateBattleReports(
       nextState, world, playerCountryId, armStep.playerBattleEvents, params.monthRng.fork('wrep'), CT
     );
@@ -210,6 +235,8 @@
       expiredPlayerTruces: dipStep.expiredPlayerTruces,
       completedCmds: completedCmds,
       pressureStep: pressureStep,
+      summitStep: summitStep,
+      debateStep: debateStep,
       playerFallen: Boolean(nextState.war.playerFallen)
     };
   }

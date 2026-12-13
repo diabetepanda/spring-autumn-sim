@@ -87,6 +87,16 @@
         addBtn(opt.label, opt.preview, opt.cmd);
       });
     }
+    if (!c.atWar && Game.Session.conveneWarDebate) {
+      var bDeb = el('button', 'btn btn-secondary exp-btn-sm', '廷議商戰');
+      bDeb.type = 'button';
+      bDeb.addEventListener('click', function () {
+        var r = Game.Session.conveneWarDebate(c.countryId);
+        if (r.ok && Game.UI.PanelCourtDebate) { Game.UI.PanelCourtDebate.openOverlay(); }
+        if (onRerender) { onRerender(); }
+      });
+      acts.appendChild(bDeb);
+    }
     card.appendChild(acts);
   }
 
@@ -141,6 +151,9 @@
   }
 
   function renderDiplomacyCards(col, cardsData, onSelectCmd, onRerender, pressureView) {
+    if (Game.UI.PanelSummit && Game.Session.getSummitView) {
+      Game.UI.PanelSummit.renderSummitBannerCard(col, Game.Session.getSummitView(), onRerender);
+    }
     if (Game.UI.PanelPressure && pressureView) {
       Game.UI.PanelPressure.renderPressureCards(col, pressureView, onSelectCmd, onRerender);
     }

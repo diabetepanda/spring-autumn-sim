@@ -79,6 +79,12 @@
     if (view && Game.Negotiation && Game.Negotiation._view) {
       view.negotiationView = Game.Negotiation._view.buildNegotiationView(world, dynState, cid);
     }
+    if (view && Game.Summit && Game.Summit._view) {
+      view.summitView = Game.Summit._view.buildSummitView(world, dynState, cid);
+    }
+    if (view && Game.CourtDebate && Game.CourtDebate._resolve) {
+      view.courtDebateView = Game.CourtDebate._resolve.buildCourtDebateView(world, dynState, cid);
+    }
     return clone(view);
   }
 

@@ -36,6 +36,8 @@
     var memView = Game.Session.getMemorialsView ? Game.Session.getMemorialsView() : { active: [], history: [] };
     var pView = Game.Session.getPressureView ? Game.Session.getPressureView() : null;
     var nView = Game.Session.getNegotiationView ? Game.Session.getNegotiationView() : null;
+    var sumView = Game.Session.getSummitView ? Game.Session.getSummitView() : null;
+    var debView = Game.Session.getCourtDebateView ? Game.Session.getCourtDebateView() : null;
     var highlights = Game.Session.getMonthlyHighlights ? Game.Session.getMonthlyHighlights() : { top3: [], collapsed: [], totalCount: 0 };
     var rerender = function () { renderGameScreen(root, onResetToSelect); };
 
@@ -66,7 +68,7 @@
       Game.UI.PanelPressure.renderUrgentPressureBanner(shell, pView, nView, {
         onOpenTab: function (tab) { _rightTab = tab; rerender(); },
         onRerender: rerender
-      });
+      }, { summitView: sumView, courtDebateView: debView });
     }
 
     if (_lastActionError) {
@@ -176,8 +178,9 @@
     // 右側 6 分頁面板
     var rightPane = el('div', 'exp-right-pane');
     var tabBar = el('div', 'exp-right-tabs');
-    var memBadge = (memView.active && memView.active.length) ? ('(' + memView.active.length + ')') : '';
-    var ultCnt = (pView && pView.ultimatums) ? pView.ultimatums.length : 0;
+    var memCnt = (memView.active ? memView.active.length : 0) + (debView && debView.active ? 1 : 0);
+    var memBadge = memCnt > 0 ? ('(' + memCnt + ')') : '';
+    var ultCnt = ((pView && pView.ultimatums) ? pView.ultimatums.length : 0) + (sumView && sumView.active ? 1 : 0);
     var dipBadge = ultCnt > 0 ? ('(' + ultCnt + '!)') : '';
     [
       ['court', '朝廷' + memBadge],
@@ -227,6 +230,13 @@
     // 5. 4B-4 通用談判覆蓋層
     if (Game.UI.PanelNegotiation && nView && nView.hasActive) {
       Game.UI.PanelNegotiation.renderNegotiationOverlay(shell, nView, rerender);
+    }
+    // 6. 4B-5 會盟與廷議覆蓋層
+    if (Game.UI.PanelSummit && sumView && sumView.active) {
+      Game.UI.PanelSummit.renderSummitOverlay(shell, sumView, rerender);
+    }
+    if (Game.UI.PanelCourtDebate && debView && debView.active) {
+      Game.UI.PanelCourtDebate.renderDebateOverlay(shell, debView, rerender);
     }
 
     root.appendChild(shell);

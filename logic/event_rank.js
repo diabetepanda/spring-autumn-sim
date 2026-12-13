@@ -257,6 +257,12 @@
     if (Game.Pressure && Game.Pressure._view && Game.Pressure._view.appendPressureHighlights) {
       Game.Pressure._view.appendPressureHighlights(items, world, state, playerCountryId, c);
     }
+    if (Game.Summit && Game.Summit._view && Game.Summit._view.appendSummitHighlights) {
+      Game.Summit._view.appendSummitHighlights(items, world, state, playerCountryId, c);
+    }
+    if (Game.CourtDebate && Game.CourtDebate._resolve && Game.CourtDebate._resolve.appendDebateHighlights) {
+      Game.CourtDebate._resolve.appendDebateHighlights(items, world, state, playerCountryId, c);
+    }
 
     // 3. 已抵達本國朝廷異動徵兆（近 2 月）
     var signs = (state.court && Array.isArray(state.court.signs)) ? state.court.signs : [];

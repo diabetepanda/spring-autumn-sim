@@ -1,0 +1,124 @@
+/* ui/experience_4b5.css — 4B-5「會盟與廷議」醒目卡片、對話氣泡與覆蓋層樣式（零動畫） */
+
+.exp-summit-card,
+.exp-debate-card {
+  border: 2px solid #8a5a2b;
+  background: #fdf8ee;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.exp-debate-card {
+  border-color: #2b4c7e;
+  background: #f3f7fd;
+}
+
+.exp-summit-head,
+.exp-debate-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.exp-summit-attendees {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.exp-summit-guest {
+  border: 1px solid #d5c7ad;
+  background: #fffdf8;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.exp-conf-pill {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-left: 4px;
+  background: #e6dfd1;
+  color: #4a3f2d;
+}
+
+.exp-conf-pill.is-confirmed { background: #d4edda; color: #155724; }
+.exp-conf-pill.is-high { background: #d1ecf1; color: #0c5460; }
+.exp-conf-pill.is-mid { background: #fff3cd; color: #856404; }
+.exp-conf-pill.is-low { background: #f8d7da; color: #721c24; }
+
+.exp-debate-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.exp-debate-bubble {
+  border: 1px solid #c6d4e6;
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.exp-debate-speaker {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.exp-stance-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.exp-stance-tag.is-HAWK { background: #fde2e1; color: #9b1c1c; }
+.exp-stance-tag.is-DOVE { background: #def7ec; color: #03543f; }
+.exp-stance-tag.is-NEUTRAL { background: #e1effe; color: #1e429f; }
+
+.exp-debate-quote {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #2b2419;
+  margin: 4px 0 6px;
+}
+
+.exp-debate-rebuttals {
+  border-left: 3px solid #9a6b2f;
+  background: #fbf6eb;
+  padding: 6px 10px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.exp-autocrat-bar {
+  border-top: 1px dashed #b9c7da;
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+.exp-pact-box {
+  border: 1px solid #c9b999;
+  background: #fbf7ee;
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.exp-pressure-tag.is-sum { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+.exp-pressure-tag.is-deb { background: #dbeafe; color: #1e40af; border: 1px solid #60a5fa; }

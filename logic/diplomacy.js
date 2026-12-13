@@ -101,6 +101,9 @@
             }
           }
           createWarRecord(ctx, cid, tid, betray ? '背盟宣戰' : '宣戰', betray, W);
+          if (Game.Summit && Game.Summit._resolve) {
+            Game.Summit._resolve.onWarDeclared(ctx, cid, tid);
+          }
           return '已向' + u.nameOf(world, state, tid) + '國宣戰' + (betray ? '（背盟失信）' : '') + '。';
         }
       };
@@ -290,6 +293,13 @@
     }
     if (cmd.type === 'CLOSE_NEGOTIATION' && Game.Negotiation && Game.Negotiation._engine) {
       return Game.Negotiation._engine.evalCloseNegotiation(state);
+    }
+    if (['RESPOND_SUMMIT_INVITE', 'SUMMIT_DARK_DEAL', 'ENTER_SUMMIT_SESSION', 'SUMMIT_ADVANCE_SESSION', 'CLOSE_SUMMIT', 'HEGEMON_CALL_ARMS', 'BREAK_SUMMIT_PACT'].indexOf(cmd.type) !== -1 &&
+        Game.Summit && Game.Summit._resolve) {
+      return Game.Summit._resolve.evalSummitCommand(world, state, cid, cmd, B, T, W);
+    }
+    if ((cmd.type === 'DECIDE_COURT_DEBATE' || cmd.type === 'CONVENE_WAR_DEBATE') && Game.CourtDebate && Game.CourtDebate._resolve) {
+      return Game.CourtDebate._resolve.evalDebateCommand(world, state, cid, cmd, B, T, W, Game.Court.DEFAULT_CONST);
     }
 
     return { ok: false, code: 'UNKNOWN_CMD', message: '不支援的外交命令。' };

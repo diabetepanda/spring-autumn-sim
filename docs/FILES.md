@@ -243,3 +243,22 @@
 | `tests/test_phase4b4_pressure.js` | 4B-4 測試 80～83（覬覦排序、屯兵誤差與重評、勒索流程、開戰上限與存讀往返） |
 | `tests/test_phase4b4_negotiation.js` | 4B-4 測試 84～86（通用談判、虛張聲勢與 C-1 逾期、三種亂世程度 10 年統計） |
 | `tests/tests_runner_4b4.js` | 4B-4 測試 80～86 串接器（不改既有測試判定） |
+| `docs/PLAN_4B5_SUMMIT_COURT.md` | 4B-5「會盟與廷議」實作計畫書 |
+| `logic/summit_const.js` | 4B-5 會盟間隔、盤算、暗盤、議程表決與背盟專用常數表（深凍結） |
+| `logic/summit_templates.js` | D-074 春秋口吻會盟台詞模板庫（純資料，深凍結） |
+| `logic/summit_engine.js` | D-072／D-073 會盟排程、真實盤算與感知推測 |
+| `logic/summit_step.js` | D-072 從 `summit_engine.js` 拆出之盟約成立、AI 背景結算、歲貢與背盟月結 |
+| `logic/summit_dark_deal.js` | D-073 從 `summit_resolve.js` 拆出之盟主加權計票、議程發言與暗盤四行動 |
+| `logic/summit_resolve.js` | D-074 三議程表決、退席、盟主號召出兵與背盟處理 |
+| `logic/summit_view.js` | 4B-5 純感知會盟視圖與本月要事匯入（零真相鍵） |
+| `logic/court_debate_const.js` | 4B-5 廷議五類議題、派系、頻率上限與忠誠怨氣常數表（深凍結） |
+| `logic/court_debate_templates.js` | D-076 廷議四角色台詞、派系互駁與事後回顧模板庫（純資料，深凍結） |
+| `logic/court_debate_engine.js` | D-075／D-076 廷議觸發、真實利弊計分、大臣發言與互駁 |
+| `logic/court_debate_step.js` | D-075／D-077 從 `court_debate_engine.js` 拆出之月度觸發與事後事實回顧追蹤 |
+| `logic/court_debate_resolve.js` | D-077 廷議採納／乾綱獨斷、忠誠怨氣叛變連動、操作帶入與純感知視圖 |
+| `ui/experience_4b5.css` | 4B-5 會盟與廷議醒目卡片、覆蓋層、派系標籤與對話氣泡樣式 |
+| `ui/panel_summit.js` | D-074／D-078 會盟卡片與覆蓋層（盤算推測、暗盤、三議程與盟主號召出兵） |
+| `ui/panel_court_debate.js` | D-076／D-078 廷議卡片與對話覆蓋層（派系＋官職＋姓名＋感知評等、互駁、拍板） |
+| `tests/test_phase4b5_summit.js` | 4B-5 測試 87～90（會盟頻率／盤算隔離／暗盤四行動／投票與背盟） |
+| `tests/test_phase4b5_court_debate.js` | 4B-5 測試 91～94（廷議觸發與立場／統計檢定／怨氣叛變連動／存讀與 10 年統計） |
+| `tests/tests_runner_4b5.js` | 4B-5 測試 87～94 串接器（不改既有測試判定） |

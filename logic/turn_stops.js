@@ -187,6 +187,21 @@
       reasons.push({ code: SC.NEGOTIATION_TURN, label: '談判尚在進行中，輪到我方回話。', eventId: params.negotiationId || null });
     }
 
+    // 4B-5：諸侯會盟邀請／開議與廷議合併停下
+    var sumStep = (warStep && warStep.summitStep) ? warStep.summitStep : null;
+    if (sumStep) {
+      if (sumStep.invited) {
+        reasons.push({ code: SC.SUMMIT_INVITE, label: sumStep.convenerName + '國發檄召會諸侯，請決議赴會或辭卻。', eventId: sumStep.inviteId });
+      }
+      if (sumStep.sessionStarted) {
+        reasons.push({ code: SC.SUMMIT_SESSION, label: '諸侯會盟正式登壇開議，請進行三議程表決。', eventId: sumStep.sessionId });
+      }
+    }
+    var debStep = (warStep && warStep.debateStep) ? warStep.debateStep : null;
+    if (debStep && debStep.debateOpened) {
+      reasons.push({ code: SC.COURT_DEBATE, label: '朝堂廷議：' + debStep.title + '，請君上聽議拍板。', eventId: debStep.debateId });
+    }
+
     // (e) 快轉滿月停下
     if (isFastForward && consecutiveMonths >= T.FAST_FORWARD_MAX_MONTHS) {
       reasons.push({ code: SC.MAX_MONTHS_REACHED, label: '已連續快轉滿 ' + T.FAST_FORWARD_MAX_MONTHS + ' 個月，自動停下回報。', eventId: null });

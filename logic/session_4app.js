@@ -106,4 +106,39 @@
   Game.Session.closeNegotiation = function () {
     return Game.Session.executeStateCommand({ type: 'CLOSE_NEGOTIATION' });
   };
+  Game.Session.getSummitView = function () {
+    var ops = Game.Session.getStateOpsView ? Game.Session.getStateOpsView() : null;
+    return ops && ops.summitView ? ops.summitView : null;
+  };
+  Game.Session.respondSummitInvite = function (accept) {
+    return Game.Session.executeStateCommand({ type: 'RESPOND_SUMMIT_INVITE', accept: Boolean(accept) });
+  };
+  Game.Session.submitSummitDarkDeal = function (action, targetCountryId) {
+    return Game.Session.executeStateCommand({ type: 'SUMMIT_DARK_DEAL', action: action, targetCountryId: targetCountryId });
+  };
+  Game.Session.enterSummitSession = function () {
+    return Game.Session.executeStateCommand({ type: 'ENTER_SUMMIT_SESSION' });
+  };
+  Game.Session.advanceSummitSession = function (opts) {
+    return Game.Session.executeStateCommand(Object.assign({ type: 'SUMMIT_ADVANCE_SESSION' }, opts || {}));
+  };
+  Game.Session.closeSummit = function () {
+    return Game.Session.executeStateCommand({ type: 'CLOSE_SUMMIT' });
+  };
+  Game.Session.hegemonCallArms = function (targetCountryId) {
+    return Game.Session.executeStateCommand({ type: 'HEGEMON_CALL_ARMS', targetCountryId: targetCountryId });
+  };
+  Game.Session.breakSummitPact = function (pactId) {
+    return Game.Session.executeStateCommand({ type: 'BREAK_SUMMIT_PACT', pactId: pactId });
+  };
+  Game.Session.getCourtDebateView = function () {
+    var ops = Game.Session.getStateOpsView ? Game.Session.getStateOpsView() : null;
+    return ops && ops.courtDebateView ? ops.courtDebateView : null;
+  };
+  Game.Session.decideCourtDebate = function (opts) {
+    return Game.Session.executeStateCommand(Object.assign({ type: 'DECIDE_COURT_DEBATE' }, opts || {}));
+  };
+  Game.Session.conveneWarDebate = function (targetCountryId) {
+    return Game.Session.executeStateCommand({ type: 'CONVENE_WAR_DEBATE', targetCountryId: targetCountryId });
+  };
 })(window.Game);

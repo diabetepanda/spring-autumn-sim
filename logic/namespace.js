@@ -27,6 +27,8 @@
   Game.Coalition = Game.Coalition || {};
   Game.Pressure = Game.Pressure || {};
   Game.Negotiation = Game.Negotiation || {};
+  Game.Summit = Game.Summit || {};
+  Game.CourtDebate = Game.CourtDebate || {};
   Game.MapPlates = Game.MapPlates || {};
   Game.AIClient = Game.AIClient || {};
   Game.Session = Game.Session || {};

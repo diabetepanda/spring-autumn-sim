@@ -13,15 +13,41 @@
     return d;
   }
 
-  /** 頂部醒目緊急警報條（屯兵／勒索／待回話談判） */
-  function renderUrgentPressureBanner(parent, pressureView, negView, callbacks) {
-    if (!pressureView && !negView) { return; }
+  /** 頂部醒目緊急警報條（屯兵／勒索／待回話談判／會盟／廷議） */
+  function renderUrgentPressureBanner(parent, pressureView, negView, callbacks, extraViews) {
+    var sumView = extraViews && extraViews.summitView ? extraViews.summitView : null;
+    var debView = extraViews && extraViews.courtDebateView ? extraViews.courtDebateView : null;
+    if (!pressureView && !negView && !sumView && !debView) { return; }
     var warns = (pressureView && pressureView.massingWarnings) ? pressureView.massingWarnings : [];
     var ults = (pressureView && pressureView.ultimatums) ? pressureView.ultimatums : [];
     var hasActiveNeg = Boolean(negView && negView.hasActive && negView.status === 'active');
-    if (warns.length === 0 && ults.length === 0 && !hasActiveNeg) { return; }
+    var hasActiveSum = Boolean(sumView && sumView.active && sumView.active.phase !== 'SUMMARY');
+    var hasActiveDeb = Boolean(debView && debView.active);
+    if (warns.length === 0 && ults.length === 0 && !hasActiveNeg && !hasActiveSum && !hasActiveDeb) { return; }
 
     var bar = el('div', 'exp-pressure-banner');
+    if (hasActiveDeb) {
+      bar.appendChild(el('span', 'exp-pressure-tag is-deb', '【朝堂廷議】' + debView.active.title));
+      var dBtn = el('button', 'btn btn-primary exp-btn-sm', '入朝聽議');
+      dBtn.type = 'button';
+      dBtn.addEventListener('click', function () {
+        if (Game.UI.PanelCourtDebate) { Game.UI.PanelCourtDebate.openOverlay(); }
+        if (callbacks.onRerender) { callbacks.onRerender(); }
+      });
+      bar.appendChild(dBtn);
+    }
+    if (hasActiveSum) {
+      var sAct = sumView.active;
+      bar.appendChild(el('span', 'exp-pressure-tag is-sum', '【諸侯會盟】' + sAct.convenerName + '國「' + sAct.place + '之會」'));
+      var sBtn = el('button', 'btn btn-primary exp-btn-sm', sAct.phase === 'INVITE' ? '決議赴會' : '進入盟壇');
+      sBtn.type = 'button';
+      sBtn.addEventListener('click', function () {
+        if (sAct.phase !== 'INVITE' && Game.UI.PanelSummit) { Game.UI.PanelSummit.openOverlay(); }
+        else if (callbacks.onOpenTab) { callbacks.onOpenTab('diplomacy'); }
+        if (callbacks.onRerender) { callbacks.onRerender(); }
+      });
+      bar.appendChild(sBtn);
+    }
     if (hasActiveNeg) {
       var nBtn = el('button', 'btn btn-primary exp-btn-sm', '進入談判回話（' + negView.aiName + '國）');
       nBtn.type = 'button';

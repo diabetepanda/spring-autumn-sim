@@ -31,6 +31,10 @@
 
     var memView = Game.Session.getMemorialsView();
     var aud = memView && memView.audience ? memView.audience : null;
+    var debView = Game.Session.getCourtDebateView ? Game.Session.getCourtDebateView() : null;
+    if (Game.UI.PanelCourtDebate && debView) {
+      Game.UI.PanelCourtDebate.renderDebateBannerCard(parent, debView, onRerender);
+    }
 
     if (cardsView.situation && Game.UI.CourtSituation) {
       Game.UI.CourtSituation.render(parent, cardsView.situation, onRerender, { cards: true });
@@ -186,7 +190,7 @@
       det.appendChild(el('div', 'seed-meta', '已結案：' + x.conclusion));
     });
     Game.Session.getCourtAdvices({ limit: 4 }).forEach(function (a) {
-      det.appendChild(el('div', 'seed-meta', '進言：' + a.summary));
+      det.appendChild(el('div', 'seed-meta', a.dialogueLine || ('進言：' + a.summary)));
     });
     parent.appendChild(det);
   }

@@ -131,6 +131,8 @@
       settledYear: settledYear, settledMonth: settledMonth, settledAbsMonth: settledAbsMonth,
       travelCache: travelCache, seqRef: seqRef, rootRng: rootRng, monthRng: monthRng,
       B: B, T: T, W: W, CT: CT, warEvents: warEvents,
+      baseMonthEvents: baseMonthEvents,
+      courtEvents: courtStep.courtEvents || [],
       suppressRandomEvents: Boolean(opts.suppressRandomEvents)
     });
 

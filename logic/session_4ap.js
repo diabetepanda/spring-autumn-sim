@@ -42,6 +42,12 @@
     if (Game.Negotiation && Game.Negotiation._engine) {
       Game.Negotiation._engine.ensureNegotiationState(state);
     }
+    if (Game.Summit && Game.Summit._engine) {
+      Game.Summit._engine.ensureSummitState(state);
+    }
+    if (Game.CourtDebate && Game.CourtDebate._engine) {
+      Game.CourtDebate._engine.ensureDebateState(state);
+    }
   }
 
   function validate4apState(state, world, errors) {
@@ -53,6 +59,14 @@
     if (state.perception && Game.Turn._validate && Game.Pressure && Game.Pressure.DEFAULT_CONST &&
         Game.Turn._validate.scanCourtKeys(state.perception, Game.Pressure.DEFAULT_CONST.PRESSURE_TRUTH_ONLY_KEYS)) {
       errors.push('玩家認知物件含 4B-4 真相專屬鍵');
+    }
+    if (state.perception && Game.Turn._validate && Game.Summit && Game.Summit.DEFAULT_CONST &&
+        Game.Turn._validate.scanCourtKeys(state.perception, Game.Summit.DEFAULT_CONST.SUMMIT_TRUTH_ONLY_KEYS)) {
+      errors.push('玩家認知物件含 4B-5 會盟真相專屬鍵');
+    }
+    if (state.perception && Game.Turn._validate && Game.CourtDebate && Game.CourtDebate.DEFAULT_CONST &&
+        Game.Turn._validate.scanCourtKeys(state.perception, Game.CourtDebate.DEFAULT_CONST.DEBATE_TRUTH_ONLY_KEYS)) {
+      errors.push('玩家認知物件含 4B-5 廷議真相專屬鍵');
     }
     if (state.memorials && Array.isArray(state.memorials.active)) {
       var i;

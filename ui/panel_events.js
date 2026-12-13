@@ -104,12 +104,12 @@
         listBox.appendChild(el('div', 'seed-meta', '目前尚無大臣奏報紀錄。'));
       } else {
         reps.forEach(function (rp) {
-          var hLine = rp.ministerName + '奏報' + (rp.targetCountryName || '') + '國（' + rp.verifyStatus + '）';
+          var hLine = (rp.ministerTitle || '') + rp.ministerName + '奏曰：' + (rp.targetCountryName || '') + '國（' + rp.verifyStatus + '）';
           renderEventRow(listBox, {
             id: 'RP_' + rp.reportId,
             badge: '奏報',
             headline: hLine.length > 24 ? hLine.slice(0, 23) + '…' : hLine,
-            detail: rp.summary + (rp.verifyNote ? ('｜核實：' + rp.verifyNote) : ''),
+            detail: (rp.dialogueLine || rp.summary) + (rp.verifyNote ? ('｜核實：' + rp.verifyNote) : ''),
             source: rp.source,
             asOf: rp.asOf
           }, false, onJumpTab, onRerender);

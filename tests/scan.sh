@@ -266,12 +266,11 @@ S3_TARGETS=(
   "$LOGIC_DIR/pressure_ultimatum.js"
   "$LOGIC_DIR/pressure_engine.js"
   "$LOGIC_DIR/pressure_view.js"
-  "$LOGIC_DIR/negotiation_const.js"
-  "$LOGIC_DIR/negotiation_templates.js"
-  "$LOGIC_DIR/negotiation_resolve.js"
-  "$LOGIC_DIR/negotiation_engine.js"
-  "$LOGIC_DIR/negotiation_view.js"
-  "$LOGIC_DIR/session_4app.js"
+  "$LOGIC_DIR/negotiation_const.js" "$LOGIC_DIR/negotiation_templates.js" "$LOGIC_DIR/negotiation_resolve.js"
+  "$LOGIC_DIR/negotiation_engine.js" "$LOGIC_DIR/negotiation_view.js" "$LOGIC_DIR/session_4app.js"
+  "$LOGIC_DIR/summit_const.js" "$LOGIC_DIR/summit_templates.js" "$LOGIC_DIR/summit_engine.js" "$LOGIC_DIR/summit_step.js"
+  "$LOGIC_DIR/summit_dark_deal.js" "$LOGIC_DIR/summit_resolve.js" "$LOGIC_DIR/summit_view.js" "$LOGIC_DIR/court_debate_const.js"
+  "$LOGIC_DIR/court_debate_templates.js" "$LOGIC_DIR/court_debate_engine.js" "$LOGIC_DIR/court_debate_step.js" "$LOGIC_DIR/court_debate_resolve.js"
 )
 for f in "${S3_TARGETS[@]}"; do
   [ -f "$f" ] || continue

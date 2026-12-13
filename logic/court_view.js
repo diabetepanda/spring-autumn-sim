@@ -189,6 +189,11 @@
     if (!state || !state.court) { return []; }
     var opts = options || {};
     var settledAbs = state.lastSettled ? state.lastSettled.absMonth : state.absMonth;
+    var courtC = state.court.countries ? state.court.countries[playerCountryId] : null;
+    var titleMap = {};
+    if (courtC && Array.isArray(courtC.ministers)) {
+      courtC.ministers.forEach(function (m) { titleMap[m.id] = m.title || '大夫'; });
+    }
     var list = state.court.reports.filter(function (r) {
       if (r.countryId !== playerCountryId) { return false; }
       if (!r.shownToPlayer && r.verifyStatus === 'unverified') { return false; }
@@ -197,10 +202,13 @@
       if (opts.verifyStatus && r.verifyStatus !== opts.verifyStatus) { return false; }
       return true;
     }).map(function (r) {
+      var mTitle = titleMap[r.ministerId] || '大夫';
+      var rawSum = r.shownToPlayer ? r.summary : (r.ministerName + '先前未呈報此案。');
       return {
         reportId: r.reportId,
         ministerId: r.ministerId,
         ministerName: r.ministerName,
+        ministerTitle: mTitle,
         source: Game.Turn.DEFAULT_CONST.INTEL_SOURCES.MINISTER_REPORT,
         asOf: { year: r.asOf.year, month: r.asOf.month },
         reportedAt: { year: r.reportedAt.year, month: r.reportedAt.month },
@@ -208,7 +216,8 @@
         targetCountryId: r.targetCountryId,
         targetCountryName: r.targetCountryName,
         claimedLevelLabel: r.claimedLevelLabel,
-        summary: r.shownToPlayer ? r.summary : (r.ministerName + '先前未呈報此案。'),
+        summary: rawSum,
+        dialogueLine: mTitle + r.ministerName + '奏曰：「' + rawSum + '」',
         verifyStatus: r.verifyStatus,
         verifyNote: r.verifyNote
       };
@@ -246,10 +255,12 @@
           };
         });
       }
+      var mTitle = advMin ? (advMin.title || '大夫') : '大夫';
       return {
         adviceId: a.adviceId,
         ministerId: a.ministerId,
         ministerName: a.ministerName,
+        ministerTitle: mTitle,
         ministerRecord: advMin ? {
           correct: advMin.reportStats.correct,
           wrong: advMin.reportStats.wrong,
@@ -259,6 +270,7 @@
         category: a.category,
         asOf: { year: a.year, month: a.month },
         summary: a.summary,
+        dialogueLine: mTitle + a.ministerName + '奏曰：「' + a.summary + '」',
         apparentBeneficiaryText: a.apparentBeneficiaryText
       };
     });
