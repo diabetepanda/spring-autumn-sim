@@ -73,6 +73,12 @@
         world, dynState, cid, Game.Balance.DEFAULT_CONST, Game.Turn.DEFAULT_CONST, Game.War.DEFAULT_CONST, Game.Exp4app.DEFAULT_CONST
       );
     }
+    if (view && Game.Pressure && Game.Pressure._view) {
+      view.pressureView = Game.Pressure._view.buildPressureView(world, dynState, cid);
+    }
+    if (view && Game.Negotiation && Game.Negotiation._view) {
+      view.negotiationView = Game.Negotiation._view.buildNegotiationView(world, dynState, cid);
+    }
     return clone(view);
   }
 

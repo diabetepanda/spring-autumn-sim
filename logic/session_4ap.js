@@ -36,6 +36,12 @@
     if (Game.Coalition && Game.Coalition._engine) {
       Game.Coalition._engine.ensureCoalitionState(state);
     }
+    if (Game.Pressure && Game.Pressure._engine) {
+      Game.Pressure._engine.ensurePressureState(state);
+    }
+    if (Game.Negotiation && Game.Negotiation._engine) {
+      Game.Negotiation._engine.ensureNegotiationState(state);
+    }
   }
 
   function validate4apState(state, world, errors) {
@@ -43,6 +49,10 @@
     if (!EC) { return; }
     if (state.perception && Game.Turn._validate && Game.Turn._validate.scanCourtKeys(state.perception, EC.MEMORIAL_TRUTH_ONLY_KEYS)) {
       errors.push('玩家認知物件含 4A+ 真相專屬鍵');
+    }
+    if (state.perception && Game.Turn._validate && Game.Pressure && Game.Pressure.DEFAULT_CONST &&
+        Game.Turn._validate.scanCourtKeys(state.perception, Game.Pressure.DEFAULT_CONST.PRESSURE_TRUTH_ONLY_KEYS)) {
+      errors.push('玩家認知物件含 4B-4 真相專屬鍵');
     }
     if (state.memorials && Array.isArray(state.memorials.active)) {
       var i;

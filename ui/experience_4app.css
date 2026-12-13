@@ -118,6 +118,36 @@
 }
 .exp-tie-chip.is-rival { background: #fbe9e7; border-color: #d48a82; color: #8b1e1e; }
 .exp-tie-chip.is-ally { background: #e7f3ec; border-color: #79ab8d; color: #1e5b37; }
+
+/* 4B-4 壓迫感預警、勒索與談判覆蓋層樣式 */
+.difficulty-picker { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.exp-pressure-banner {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 4px 10px; background: #fff4e5; border-bottom: 2px solid #b45309; font-size: 12px;
+}
+.exp-pressure-tag { font-weight: bold; }
+.exp-pressure-tag.is-ult { color: #8b1e1e; }
+.exp-pressure-tag.is-mass { color: #92400e; }
+.exp-pressure-tag.is-neg { color: #1e3a8a; }
+.exp-pressure-card {
+  padding: 8px 10px; margin-bottom: 8px; background: #fffdf8; border: 1px solid #d4a373; border-left: 4px solid #b45309;
+}
+.exp-pressure-card.is-ult { background: #fdf2f2; border-color: #c25b5b; border-left-color: #9d1c1c; }
+.exp-neg-box, .exp-neg-quote-box, .exp-neg-cards {
+  background: #fffdf8; border: 1px solid #cbb799; padding: 8px 10px; margin-bottom: 8px;
+}
+.exp-neg-terms { font-size: 14px; font-weight: bold; color: #5b1d1d; }
+.exp-neg-bar-bg {
+  position: relative; height: 14px; background: #ece3d2; border: 1px solid #bfa98b; margin: 4px 0;
+}
+.exp-neg-bar-band {
+  position: absolute; top: 0; bottom: 0; background: #8f4722; opacity: 0.78;
+}
+.exp-neg-quote { font-size: 14px; font-style: italic; color: #3a1f16; padding: 4px 8px; background: #faf3e4; border-left: 3px solid #7d2424; margin: 4px 0; }
+.exp-neg-hist { margin: 4px 0 0 16px; font-size: 12px; color: #4a4035; }
+.exp-neg-risk { padding: 6px 10px; margin-bottom: 8px; background: #fbe9e7; border: 1px solid #c25b5b; color: #7f1010; font-weight: bold; font-size: 12px; }
+.exp-neg-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.exp-neg-act-item { display: flex; flex-direction: column; gap: 3px; background: #faf6ee; border: 1px solid #d6c8b0; padding: 6px; }
 .exp-dip-col-card { cursor: pointer; }
 .exp-dip-col-card.selected { border-color: #8b3a3a; background: #fdf3e7; outline: 1px solid #8b3a3a; }
 .exp-dip-col-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }

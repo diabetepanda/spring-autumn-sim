@@ -17,6 +17,9 @@
     var left = el('div', 'exp-top-left');
 
     left.appendChild(el('span', 'exp-country-tag', state.playerCountryName + '國・' + state.rulerName));
+    if (state.difficultyLabel) {
+      left.appendChild(el('span', 'exp-metric-pill', state.difficultyLabel));
+    }
     var flagTxt = '';
     if (state.monthFlags) {
       var fs = [];

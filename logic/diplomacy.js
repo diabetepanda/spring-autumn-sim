@@ -96,6 +96,9 @@
             var pen = Math.min(cd.credit, W.CREDIT_BETRAY_PENALTY);
             cd.credit = u.r2(cd.credit - pen);
             Ec().recordLedger(state, cid, ctx.playerCountryId, 'credit', -pen, '背盟宣戰失信');
+            if (Game.Pressure && Game.Pressure._covet) {
+              Game.Pressure._covet.recordGrudge(state, tid, cid, ctx.settledAbsMonth, 20, true);
+            }
           }
           createWarRecord(ctx, cid, tid, betray ? '背盟宣戰' : '宣戰', betray, W);
           return '已向' + u.nameOf(world, state, tid) + '國宣戰' + (betray ? '（背盟失信）' : '') + '。';
@@ -275,6 +278,18 @@
 
     if (cmd.type === 'PROPOSE_COALITION' && Game.Coalition && Game.Coalition._engine) {
       return Game.Coalition._engine.evalProposeCoalition(world, state, cid, cmd, B, T, W);
+    }
+    if (cmd.type === 'RESPOND_ULTIMATUM' && Game.Pressure && Game.Pressure._ultimatum) {
+      return Game.Pressure._ultimatum.evalRespondUltimatum(world, state, cid, cmd, B, T, W);
+    }
+    if (cmd.type === 'START_NEGOTIATION' && Game.Negotiation && Game.Negotiation._engine) {
+      return Game.Negotiation._engine.evalStartNegotiation(world, state, cid, cmd, B, T, W);
+    }
+    if (cmd.type === 'NEGOTIATION_ACTION' && Game.Negotiation && Game.Negotiation._engine) {
+      return Game.Negotiation._engine.evalNegotiationAction(world, state, cid, cmd, B, T, W);
+    }
+    if (cmd.type === 'CLOSE_NEGOTIATION' && Game.Negotiation && Game.Negotiation._engine) {
+      return Game.Negotiation._engine.evalCloseNegotiation(state);
     }
 
     return { ok: false, code: 'UNKNOWN_CMD', message: '不支援的外交命令。' };

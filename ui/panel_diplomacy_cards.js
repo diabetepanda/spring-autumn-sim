@@ -19,7 +19,7 @@
     return d;
   }
 
-  function appendCardDetailsAndActions(card, c, onSelectCmd) {
+  function appendCardDetailsAndActions(card, c, onSelectCmd, onRerender) {
     if (c.isRebel && c.rebelOriginText) {
       card.appendChild(el('div', 'exp-dip-rebel-origin', c.rebelOriginText));
     }
@@ -60,6 +60,25 @@
       addBtn('求和', c.proposePeace, { type: 'PROPOSE_PEACE', targetCountryId: c.countryId });
     }
     addBtn('提議結盟', c.proposeAlly, { type: 'PROPOSE_ALLIANCE', targetCountryId: c.countryId });
+    if (c.atWar) {
+      var bPeaceNeg = el('button', 'btn btn-primary exp-btn-sm', '遣使談判和議');
+      bPeaceNeg.type = 'button';
+      bPeaceNeg.addEventListener('click', function () {
+        var res = Game.Session.startNegotiation({ kind: 'PEACE', targetCountryId: c.countryId });
+        if (res.ok && Game.UI.PanelNegotiation) { Game.UI.PanelNegotiation.openOverlay(); }
+        if (onRerender) { onRerender(); }
+      });
+      acts.appendChild(bPeaceNeg);
+    } else if (!c.allied) {
+      var bAllyNeg = el('button', 'btn btn-secondary exp-btn-sm', '談判結盟');
+      bAllyNeg.type = 'button';
+      bAllyNeg.addEventListener('click', function () {
+        var res = Game.Session.startNegotiation({ kind: 'ALLIANCE', targetCountryId: c.countryId });
+        if (res.ok && Game.UI.PanelNegotiation) { Game.UI.PanelNegotiation.openOverlay(); }
+        if (onRerender) { onRerender(); }
+      });
+      acts.appendChild(bAllyNeg);
+    }
     if (c.recognizeRebel) {
       addBtn('承認新國', c.recognizeRebel, { type: 'RECOGNIZE_REBEL', targetCountryId: c.countryId });
     }
@@ -71,7 +90,7 @@
     card.appendChild(acts);
   }
 
-  function renderCountryCard(parent, c, onSelectCmd) {
+  function renderCountryCard(parent, c, onSelectCmd, onRerender) {
     var card = el('div', 'exp-dip-card');
     var head = el('div', 'exp-dip-card-head');
 
@@ -89,7 +108,7 @@
     head.appendChild(left);
     card.appendChild(head);
 
-    appendCardDetailsAndActions(card, c, onSelectCmd);
+    appendCardDetailsAndActions(card, c, onSelectCmd, onRerender);
     parent.appendChild(card);
   }
 
@@ -115,13 +134,16 @@
     wrap.appendChild(row);
     if (isOpen) {
       var body = el('div', 'exp-dip-compact-body');
-      appendCardDetailsAndActions(body, c, onSelectCmd);
+      appendCardDetailsAndActions(body, c, onSelectCmd, onRerender);
       wrap.appendChild(body);
     }
     parent.appendChild(wrap);
   }
 
-  function renderDiplomacyCards(col, cardsData, onSelectCmd, onRerender) {
+  function renderDiplomacyCards(col, cardsData, onSelectCmd, onRerender, pressureView) {
+    if (Game.UI.PanelPressure && pressureView) {
+      Game.UI.PanelPressure.renderPressureCards(col, pressureView, onSelectCmd, onRerender);
+    }
     if (!cardsData) {
       col.appendChild(el('div', 'seed-meta', '尚無外交情報資料。'));
       return;
@@ -146,6 +168,16 @@
         bNo.addEventListener('click', function () { onSelectCmd({ type: 'RESPOND_PROPOSAL', proposalId: pr.id, accept: false }, pr.kind === 'PEACE' ? '拒絕求和' : '婉拒外交提議'); });
         acts.appendChild(bYes);
         acts.appendChild(bNo);
+        if (pr.kind === 'PEACE' || pr.kind === 'ALLIANCE') {
+          var bNeg = el('button', 'btn btn-secondary exp-btn-sm', '進入談判');
+          bNeg.type = 'button';
+          bNeg.addEventListener('click', function () {
+            var res = Game.Session.startNegotiation({ kind: pr.kind, proposalId: pr.id });
+            if (res.ok && Game.UI.PanelNegotiation) { Game.UI.PanelNegotiation.openOverlay(); }
+            onRerender();
+          });
+          acts.appendChild(bNeg);
+        }
         row.appendChild(acts);
         col.appendChild(row);
       });
@@ -155,7 +187,7 @@
     if (cardsData.primary.length === 0) {
       col.appendChild(el('div', 'seed-meta', '目前無鄰國、盟友或敵國。'));
     } else {
-      cardsData.primary.forEach(function (c) { renderCountryCard(col, c, onSelectCmd); });
+      cardsData.primary.forEach(function (c) { renderCountryCard(col, c, onSelectCmd, onRerender); });
     }
 
     if (cardsData.collapsed && cardsData.collapsed.length > 0) {

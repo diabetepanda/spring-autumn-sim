@@ -254,6 +254,10 @@
       });
     }
 
+    if (Game.Pressure && Game.Pressure._view && Game.Pressure._view.appendPressureHighlights) {
+      Game.Pressure._view.appendPressureHighlights(items, world, state, playerCountryId, c);
+    }
+
     // 3. 已抵達本國朝廷異動徵兆（近 2 月）
     var signs = (state.court && Array.isArray(state.court.signs)) ? state.court.signs : [];
     for (i = signs.length - 1; i >= 0; i -= 1) {

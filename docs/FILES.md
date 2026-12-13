@@ -226,3 +226,20 @@
 | `docs/DATA_FORMAT.md` | 由 Antigravity 依實際程式碼撰寫、主設計（Grok）審查 |
 | `docs/FILES.md` | 由 Antigravity 撰寫並隨各階段檔案增減同步更新 |
 | `docs/PLAN_4B15C_4B3.md` | 4B-1.5 C 回合與 4B-3 合縱外交合併實作計畫書 |
+| `docs/PLAN_4B4_PRESSURE_NEGOTIATION.md` | 4B-4「壓迫感與談判」實作計畫書 |
+| `logic/pressure_const.js` | 4B-4 亂世程度、覬覦分數、屯兵預警與勒索專用常數表（深凍結） |
+| `logic/pressure_covet.js` | D-066 鄰國覬覦分數六因子計算與同時對玩家開戰／威脅上限控管 |
+| `logic/pressure_ultimatum.js` | D-068 從 `pressure_engine.js` 拆出之勒索條件生成、條款執行與開戰派兵 |
+| `logic/pressure_engine.js` | D-067 邊境屯兵預警（2–4 月、情報誤差／漏報、玩家增防重評撤兵）引擎 |
+| `logic/pressure_view.js` | 4B-4 純感知壓迫感視圖、地圖屯兵投影與本月要事匯入 |
+| `logic/negotiation_const.js` | 4B-4 通用談判回合、五行動、虛張聲勢與估計區間常數表（深凍結） |
+| `logic/negotiation_templates.js` | D-070 春秋口吻談判與勒索純資料台詞模板庫（依性格 × 場合 × 階段，深凍結） |
+| `logic/negotiation_resolve.js` | D-069 從 `negotiation_engine.js` 拆出之談判結案後果執行與使臣選取 |
+| `logic/negotiation_engine.js` | D-069／D-070 通用談判引擎（勒索／議和／結盟、五行動、耐心歸零與虛張聲勢扣信） |
+| `logic/negotiation_view.js` | D-069 純感知談判視圖（AI 耐心估計區間、底牌提示與風險提示） |
+| `ui/panel_pressure.js` | D-067／D-068 醒目屯兵預警卡、勒索使者卡與頂部緊急警報條 UI |
+| `ui/panel_negotiation.js` | D-069 談判一屏覆蓋層 UI（台詞、耐心估計條、底牌提示、風險提示、五行動按鈕） |
+| `ui/screen_select_profile.js` | D-071 從 `ui/screen_select.js` 拆出之公開背景檔案檢視與開局佔位卡 |
+| `tests/test_phase4b4_pressure.js` | 4B-4 測試 80～83（覬覦排序、屯兵誤差與重評、勒索流程、開戰上限與存讀往返） |
+| `tests/test_phase4b4_negotiation.js` | 4B-4 測試 84～86（通用談判、虛張聲勢與 C-1 逾期、三種亂世程度 10 年統計） |
+| `tests/tests_runner_4b4.js` | 4B-4 測試 80～86 串接器（不改既有測試判定） |

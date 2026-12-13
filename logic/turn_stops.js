@@ -173,6 +173,20 @@
       reasons.push({ code: SC.SCOUT_INCOMING_WARNING, label: scoutAlerts[i].summary, eventId: scoutAlerts[i].reportId });
     }
 
+    // 4B-4：邊境屯兵預警（每次屯兵只停一次）、勒索使者、談判輪到玩家回話
+    var pStep = (warStep && warStep.pressureStep) ? warStep.pressureStep : null;
+    if (pStep) {
+      (pStep.newMassingWarnings || []).forEach(function (mw) {
+        reasons.push({ code: SC.THREAT_MASSING, label: mw.summary, eventId: mw.warningId });
+      });
+      (pStep.newUltimatums || []).forEach(function (ul) {
+        reasons.push({ code: SC.ULTIMATUM_RECEIVED, label: ul.fromName + '國遣使勒索（' + ul.termSummary + '），請即刻決斷。', eventId: ul.id });
+      });
+    }
+    if (params.negotiationWaiting) {
+      reasons.push({ code: SC.NEGOTIATION_TURN, label: '談判尚在進行中，輪到我方回話。', eventId: params.negotiationId || null });
+    }
+
     // (e) 快轉滿月停下
     if (isFastForward && consecutiveMonths >= T.FAST_FORWARD_MAX_MONTHS) {
       reasons.push({ code: SC.MAX_MONTHS_REACHED, label: '已連續快轉滿 ' + T.FAST_FORWARD_MAX_MONTHS + ' 個月，自動停下回報。', eventId: null });

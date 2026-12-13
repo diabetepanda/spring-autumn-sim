@@ -138,7 +138,7 @@
         renderStateOpsScreen(root, onBack);
       }, function () {
         renderStateOpsScreen(root, onBack);
-      });
+      }, ops.pressureView);
       return;
     }
     col.appendChild(el('div', 'seed-meta', '尚無外交資訊卡資料。'));

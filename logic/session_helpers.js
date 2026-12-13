@@ -36,9 +36,14 @@
       ? courtC.ministers.filter(function (m) { return m.id === courtC.ruler.regentMinisterId; })[0]
       : null;
     var dynCount = dynState.dynamicCountries ? Object.keys(dynState.dynamicCountries).length : 0;
+    var pConst = Game.Pressure && Game.Pressure.DEFAULT_CONST ? Game.Pressure.DEFAULT_CONST : null;
+    var diff = (dynState.difficulty && pConst && pConst.DIFFICULTY_LABELS[dynState.difficulty])
+      ? dynState.difficulty : (pConst ? pConst.DEFAULT_DIFFICULTY : 'standard');
     return clone({
       playerCountryId: countryId,
       playerCountryName: pubCountry ? pubCountry.name : countryId,
+      difficulty: diff,
+      difficultyLabel: pConst ? pConst.DIFFICULTY_LABELS[diff] : '標準',
       rulerName: curRulerName,
       rulerAge: courtC && courtC.ruler ? courtC.ruler.age : null,
       isMinorRuler: Boolean(courtC && courtC.ruler && courtC.ruler.isMinor),

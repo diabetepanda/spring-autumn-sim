@@ -51,7 +51,7 @@
   }
 
   /** 決定性評分與抽選單一國家之新戰略方針 */
-  function chooseDirective(world, state, cid, rng, B, W) {
+  function chooseDirective(world, state, cid, rng, B, W, playerCid) {
     var u = U();
     var cd = state.countries[cid];
     var pers = u.personalityOf(world, state, cid);
@@ -121,8 +121,21 @@
       addMods(scores, W.SITUATION_MODS.PEACEFUL);
     }
 
-    // 挑選各方針對應目標與可行性遮罩
+    // 挑選各方針對應目標與可行性遮罩（A1：依鄰國覬覦分數加權抽選弱勢／適攻對象）
     var expandTarget = weakTarget || (minors.length > 0 ? minors[0] : null);
+    if (Game.Pressure && Game.Pressure._covet && weakTarget) {
+      var covPicked = Game.Pressure._covet.pickCovetTarget(world, state, cid, playerCid || null, rng, B, W);
+      if (covPicked && covPicked.targetCountryId) {
+        var tCovCd = state.countries[covPicked.targetCountryId];
+        var tCovInit = world.truth.countries[covPicked.targetCountryId] ? world.truth.countries[covPicked.targetCountryId].troops : 2000;
+        if (tCovCd && (tCovCd.troops < tCovInit * W.OPPORTUNITY_WEAK_RATIO || cd.troops >= tCovCd.troops * W.SIT_AMBITION_ADV_RATIO)) {
+          expandTarget = covPicked.targetCountryId;
+        }
+      }
+    }
+    if (expandTarget === playerCid && Game.Pressure && Game.Pressure._covet && !Game.Pressure._covet.canThreatenPlayer(state, cid, playerCid)) {
+      expandTarget = minors.length > 0 ? minors[0] : null;
+    }
     var allyCandidates = neighbors.filter(function (x) {
       return !u.allianceBetween(state, cid, x) && !u.activeWar(state, cid, x) && u.alliesOf(state, x).length < W.MAX_ACTIVE_ALLIANCES;
     });

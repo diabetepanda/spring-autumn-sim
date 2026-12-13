@@ -25,6 +25,8 @@
   Game.Exp4app = Game.Exp4app || {};
   Game.Exp4b15c = Game.Exp4b15c || {};
   Game.Coalition = Game.Coalition || {};
+  Game.Pressure = Game.Pressure || {};
+  Game.Negotiation = Game.Negotiation || {};
   Game.MapPlates = Game.MapPlates || {};
   Game.AIClient = Game.AIClient || {};
   Game.Session = Game.Session || {};

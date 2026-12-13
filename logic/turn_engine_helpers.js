@@ -11,7 +11,7 @@
     return a < b ? -1 : (a > b ? 1 : 0);
   }
 
-  function initDynamicState(world, playerCountryId, B, T) {
+  function initDynamicState(world, playerCountryId, B, T, opts) {
     var Cal = Game.Turn._calendar;
     var Intel = Game.Turn._intel;
     var FP = Game.Turn._foodPop;
@@ -74,6 +74,14 @@
     }
     if (Game.Exp4ap && Game.Exp4ap._session) {
       Game.Exp4ap._session.ensure4apState(world, dyn, playerCountryId);
+    }
+    if (Game.Pressure && Game.Pressure._engine) {
+      var initDiff = (opts && opts.difficulty) ? opts.difficulty : Game.Pressure._engine.consumeInitDifficultyOnce();
+      dyn.difficulty = initDiff;
+      Game.Pressure._engine.ensurePressureState(dyn, initDiff);
+    }
+    if (Game.Negotiation && Game.Negotiation._engine) {
+      Game.Negotiation._engine.ensureNegotiationState(dyn);
     }
     return dyn;
   }
@@ -156,6 +164,13 @@
     if (Game.Coalition && Game.Coalition._engine && Game.Coalition._engine.stepCoalitionsMonth) {
       Game.Coalition._engine.stepCoalitionsMonth(wCtx, W);
     }
+    var pressureStep = { newMassingWarnings: [], newUltimatums: [] };
+    if (!params.suppressRandomEvents && Game.Pressure && Game.Pressure._engine) {
+      pressureStep = Game.Pressure._engine.stepPressureMonth(wCtx, W);
+      if (Array.isArray(wCtx.newMassingsFromDirectives) && wCtx.newMassingsFromDirectives.length > 0) {
+        pressureStep.newMassingWarnings = wCtx.newMassingsFromDirectives.concat(pressureStep.newMassingWarnings);
+      }
+    }
     // 方針與合縱可能於本月新增對玩家求和／求援提議，彙整本月新建之玩家待回應提議
     var peaceProps = [];
     var allProps = Array.isArray(nextState.war.proposals) ? nextState.war.proposals : [];
@@ -194,6 +209,7 @@
       pendingPlayerPeaceProposals: peaceProps,
       expiredPlayerTruces: dipStep.expiredPlayerTruces,
       completedCmds: completedCmds,
+      pressureStep: pressureStep,
       playerFallen: Boolean(nextState.war.playerFallen)
     };
   }

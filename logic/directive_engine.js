@@ -136,6 +136,18 @@
         return;
       }
       if (myArmies.length >= 1) { return; } // 已有偏師在外，不再重複出兵
+      // A2：攻打玩家國須先經 2–4 月邊境屯兵預警，不直接突襲宣戰
+      if (!isMin && tid === ctx.playerCountryId && !u.activeWar(state, cid, tid) && Game.Pressure && Game.Pressure._engine) {
+        if (u.warsOf(state, cid).length > 0 || u.allianceBetween(state, cid, tid) || u.activeTruce(state, cid, tid)) { return; }
+        if (Game.Pressure._covet.canThreatenPlayer(state, cid, tid)) {
+          var mRes = Game.Pressure._engine.startBorderMassing(ctx, cid, tid, null, W);
+          if (mRes && mRes.warning && mRes.stoppedNow) {
+            ctx.newMassingsFromDirectives = ctx.newMassingsFromDirectives || [];
+            ctx.newMassingsFromDirectives.push(mRes.warning);
+          }
+        }
+        return;
+      }
       // 攻打主要國前先宣戰（不背盟、不違約，且已在交戰他國時不另開戰線）
       if (!isMin && !u.activeWar(state, cid, tid)) {
         if (u.warsOf(state, cid).length > 0 || u.allianceBetween(state, cid, tid) || u.activeTruce(state, cid, tid)) { return; }
@@ -203,7 +215,7 @@
 
       if (shouldRedecide) {
         var dRng = ctx.rootRng.fork('directive:' + ctx.settledYear + ':' + ctx.settledMonth + ':' + cid);
-        var res = Game.Directive._score.chooseDirective(world, state, cid, dRng, ctx.B, W);
+        var res = Game.Directive._score.chooseDirective(world, state, cid, dRng, ctx.B, W, ctx.playerCountryId);
         var prevType = curDir ? curDir.type : null;
         var nextDir = {
           type: res.type,

@@ -141,11 +141,12 @@
     return out.join('');
   }
 
-  function buildArmiesMarkup(armies, scoutedEnemies, coalitionArmies) {
+  function buildArmiesMarkup(armies, scoutedEnemies, coalitionArmies, massingWarnings) {
     var listA = Array.isArray(armies) ? armies : [];
     var listS = Array.isArray(scoutedEnemies) ? scoutedEnemies : [];
     var listC = Array.isArray(coalitionArmies) ? coalitionArmies : [];
-    if (listA.length === 0 && listS.length === 0 && listC.length === 0) { return ''; }
+    var listM = Array.isArray(massingWarnings) ? massingWarnings : [];
+    if (listA.length === 0 && listS.length === 0 && listC.length === 0 && listM.length === 0) { return ''; }
     var scoutKeySet = {};
     var i;
     for (i = 0; i < listS.length; i += 1) {
@@ -217,6 +218,25 @@
           var cBy = cy - 7;
           out.push('<rect x="' + cBx.toFixed(1) + '" y="' + cBy.toFixed(1) + '" width="' + cBw.toFixed(1) + '" height="13" rx="2.5" fill="#f2f7fc" fill-opacity="0.93" stroke="' + cCol + '" stroke-width="1.0"/>');
           out.push('<text x="' + (cBx + 4).toFixed(1) + '" y="' + (cBy + 9.8).toFixed(1) + '" font-size="9" font-weight="bold" fill="#1c3550">' + escXml(cTxt) + '</text>');
+        }
+      }
+      out.push('</g>');
+    }
+    if (listM.length > 0) {
+      out.push('<g id="map-massing-warnings" pointer-events="none">');
+      for (i = 0; i < listM.length; i += 1) {
+        var mw = listM[i];
+        if (typeof mw.targetX === 'number' && typeof mw.targetY === 'number') {
+          out.push('<line x1="' + mw.x.toFixed(1) + '" y1="' + mw.y.toFixed(1) + '" x2="' + mw.targetX.toFixed(1) + '" y2="' + mw.targetY.toFixed(1) + '" stroke="#b45309" stroke-width="2.1" stroke-dasharray="4,3"/>');
+        }
+        out.push('<circle data-massing-warning="1" cx="' + mw.x.toFixed(1) + '" cy="' + mw.y.toFixed(1) + '" r="10.5" fill="none" stroke="#d97706" stroke-width="2.0" stroke-dasharray="3,2"/>');
+        if (mw.mapBadgeText) {
+          var mTxt = String(mw.mapBadgeText);
+          var mBw = Math.max(48, mTxt.length * 7.2 + 10);
+          var mBx = mw.x + 8;
+          var mBy = mw.y + 5;
+          out.push('<rect x="' + mBx.toFixed(1) + '" y="' + mBy.toFixed(1) + '" width="' + mBw.toFixed(1) + '" height="14" rx="2.5" fill="#fef3c7" fill-opacity="0.95" stroke="#b45309" stroke-width="1.0"/>');
+          out.push('<text x="' + (mBx + 4).toFixed(1) + '" y="' + (mBy + 10.2).toFixed(1) + '" font-size="9" font-weight="bold" fill="#78350f">' + escXml(mTxt) + '</text>');
         }
       }
       out.push('</g>');

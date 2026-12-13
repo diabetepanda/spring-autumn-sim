@@ -120,7 +120,7 @@
 
     parts.push(Layers.buildRoadMarkup(scene.roads));
     parts.push(Layers.buildNodesMarkup(mapView.nodes || []));
-    parts.push(Layers.buildArmiesMarkup(mapView.knownArmies || [], mapView.scoutedEnemyArmies || [], mapView.coalitionArmies || []));
+    parts.push(Layers.buildArmiesMarkup(mapView.knownArmies || [], mapView.scoutedEnemyArmies || [], mapView.coalitionArmies || [], mapView.massingWarnings || []));
     parts.push(Layers.buildMarchPreviewMarkup(mapView.nodes || [], opts.marchTargetNodeId || null, opts.marchRouteNodeIds || null));
 
     var nearOwners = {};

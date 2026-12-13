@@ -69,4 +69,41 @@
       inviteeId: inviteeId, targetId: targetId, hasAssignedCity: Boolean(hasAssignedCity)
     });
   };
+
+  var _newGameDifficulty = 'standard';
+  var _origConfirmSelectCountry = Game.Session.confirmSelectCountry;
+  Game.Session.setNewGameDifficulty = function (diff) {
+    var pc = Game.Pressure && Game.Pressure.DEFAULT_CONST ? Game.Pressure.DEFAULT_CONST : null;
+    _newGameDifficulty = (pc && pc.DIFFICULTY_PROFILES[diff]) ? diff : 'standard';
+    return _newGameDifficulty;
+  };
+  Game.Session.getNewGameDifficulty = function () { return _newGameDifficulty; };
+  Game.Session.confirmSelectCountry = function (countryId, opts) {
+    var d = (opts && opts.difficulty) ? opts.difficulty : _newGameDifficulty;
+    if (Game.Pressure && Game.Pressure._engine) {
+      Game.Pressure._engine.setInitDifficultyOnce(d);
+    }
+    return _origConfirmSelectCountry(countryId);
+  };
+  Game.Session.getPressureView = function () {
+    var ops = Game.Session.getStateOpsView ? Game.Session.getStateOpsView() : null;
+    return ops && ops.pressureView ? ops.pressureView : null;
+  };
+  Game.Session.getNegotiationView = function () {
+    var ops = Game.Session.getStateOpsView ? Game.Session.getStateOpsView() : null;
+    return ops && ops.negotiationView ? ops.negotiationView : null;
+  };
+  Game.Session.respondUltimatum = function (ultimatumId, accept) {
+    return Game.Session.executeStateCommand({ type: 'RESPOND_ULTIMATUM', ultimatumId: ultimatumId, accept: Boolean(accept) });
+  };
+  Game.Session.startNegotiation = function (opts) {
+    var cmd = Object.assign({ type: 'START_NEGOTIATION' }, opts || {});
+    return Game.Session.executeStateCommand(cmd);
+  };
+  Game.Session.submitNegotiationAction = function (action) {
+    return Game.Session.executeStateCommand({ type: 'NEGOTIATION_ACTION', action: action });
+  };
+  Game.Session.closeNegotiation = function () {
+    return Game.Session.executeStateCommand({ type: 'CLOSE_NEGOTIATION' });
+  };
 })(window.Game);

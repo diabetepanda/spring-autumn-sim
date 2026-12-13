@@ -261,6 +261,16 @@ S3_TARGETS=(
   "$LOGIC_DIR/coalition_const.js"
   "$LOGIC_DIR/coalition_engine.js"
   "$LOGIC_DIR/coalition_view.js"
+  "$LOGIC_DIR/pressure_const.js"
+  "$LOGIC_DIR/pressure_covet.js"
+  "$LOGIC_DIR/pressure_ultimatum.js"
+  "$LOGIC_DIR/pressure_engine.js"
+  "$LOGIC_DIR/pressure_view.js"
+  "$LOGIC_DIR/negotiation_const.js"
+  "$LOGIC_DIR/negotiation_templates.js"
+  "$LOGIC_DIR/negotiation_resolve.js"
+  "$LOGIC_DIR/negotiation_engine.js"
+  "$LOGIC_DIR/negotiation_view.js"
   "$LOGIC_DIR/session_4app.js"
 )
 for f in "${S3_TARGETS[@]}"; do

@@ -34,6 +34,8 @@
     var dash = Game.Session.getDashboardView ? Game.Session.getDashboardView() : null;
     var cities = Game.Session.getCityListView ? Game.Session.getCityListView() : [];
     var memView = Game.Session.getMemorialsView ? Game.Session.getMemorialsView() : { active: [], history: [] };
+    var pView = Game.Session.getPressureView ? Game.Session.getPressureView() : null;
+    var nView = Game.Session.getNegotiationView ? Game.Session.getNegotiationView() : null;
     var highlights = Game.Session.getMonthlyHighlights ? Game.Session.getMonthlyHighlights() : { top3: [], collapsed: [], totalCount: 0 };
     var rerender = function () { renderGameScreen(root, onResetToSelect); };
 
@@ -59,6 +61,13 @@
       },
       onOpenTab: function (tab) { _rightTab = tab; rerender(); }
     });
+
+    if (Game.UI.PanelPressure) {
+      Game.UI.PanelPressure.renderUrgentPressureBanner(shell, pView, nView, {
+        onOpenTab: function (tab) { _rightTab = tab; rerender(); },
+        onRerender: rerender
+      });
+    }
 
     if (_lastActionError) {
       var err = el('div', 'notice notice-error', _lastActionError);
@@ -168,11 +177,13 @@
     var rightPane = el('div', 'exp-right-pane');
     var tabBar = el('div', 'exp-right-tabs');
     var memBadge = (memView.active && memView.active.length) ? ('(' + memView.active.length + ')') : '';
+    var ultCnt = (pView && pView.ultimatums) ? pView.ultimatums.length : 0;
+    var dipBadge = ultCnt > 0 ? ('(' + ultCnt + '!)') : '';
     [
       ['court', '朝廷' + memBadge],
       ['domestic', '內政'],
       ['military', '軍事'],
-      ['diplomacy', '外交'],
+      ['diplomacy', '外交' + dipBadge],
       ['city', '國情・城池'],
       ['relations', '關係']
     ].forEach(function (pair) {
@@ -212,6 +223,10 @@
     // 4. D-038 上朝場景覆蓋層（若朝會開啟中則覆蓋於一屏內）
     if (Game.UI.PanelAudience && memView && memView.audience) {
       Game.UI.PanelAudience.renderAudienceOverlay(shell, memView.audience, rerender);
+    }
+    // 5. 4B-4 通用談判覆蓋層
+    if (Game.UI.PanelNegotiation && nView && nView.hasActive) {
+      Game.UI.PanelNegotiation.renderNegotiationOverlay(shell, nView, rerender);
     }
 
     root.appendChild(shell);

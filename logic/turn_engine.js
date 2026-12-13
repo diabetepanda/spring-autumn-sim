@@ -8,8 +8,8 @@
 (function (Game) {
   'use strict';
 
-  function initDynamicState(world, playerCountryId, B, T) {
-    return Game.Turn._engineHelpers.initDynamicState(world, playerCountryId, B, T);
+  function initDynamicState(world, playerCountryId, B, T, opts) {
+    return Game.Turn._engineHelpers.initDynamicState(world, playerCountryId, B, T, opts);
   }
 
   function stepOneMonth(world, prevState, playerCountryId, B, T, options) {
@@ -190,6 +190,8 @@
             return sr && sr.arrivedAbsMonth === settledAbsMonth && sr.isFirstAlert;
           })
         : []);
+    var negAct = (nextState.war && nextState.war.negotiation && nextState.war.negotiation.active && nextState.war.negotiation.active.status === 'active')
+      ? nextState.war.negotiation.active : null;
     var stopReasons = Trig.evaluateStopConditions({
       playerCountryId: playerCountryId,
       settledAbsMonth: settledAbsMonth,
@@ -204,7 +206,9 @@
       courtStep: opts.suppressRandomEvents ? null : courtStep,
       warStep: opts.suppressRandomEvents ? null : warStep,
       memStep: opts.suppressRandomEvents ? null : memStep,
-      newScoutWarnings: newScoutWarnings
+      newScoutWarnings: newScoutWarnings,
+      negotiationWaiting: Boolean(negAct),
+      negotiationId: negAct ? negAct.id : null
     }, T);
 
     // 8. 推進時鐘至下個月月初
